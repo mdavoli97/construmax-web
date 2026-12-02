@@ -4,7 +4,6 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ShoppingCartIcon, MenuIcon } from "lucide-react";
-import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import { useCartCount } from "@/hooks/useCartCount";
 import SearchDialog from "@/components/SearchDialog";
 import CategoriesSidebar from "@/components/CategoriesSidebar";
@@ -147,66 +146,28 @@ export default function Header() {
           )}
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="relative flex items-center justify-between h-16 lg:h-20">
-              <div className="flex items-center gap-2 flex-shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setMobileNavOpen(true)}
-                  className="lg:hidden p-2 text-gray-700 hover:text-orange-600 rounded-md hover:bg-orange-50 transition-colors"
-                >
-                  <MenuIcon className="h-6 w-6" />
-                  <span className="sr-only">Abrir menú</span>
-                </button>
+            <div className="relative flex items-center justify-between gap-2 h-16 lg:h-20">
+              <Link href="/" className="flex items-center shrink-0">
+                <Image
+                  src="/logo.svg"
+                  alt="ConstruMax Logo"
+                  width={150}
+                  height={50}
+                  className="bg-gray-800 p-2 rounded-xl shadow-sm w-[104px] sm:w-[120px] lg:w-[150px] h-auto"
+                />
+              </Link>
 
-                <Link href="/" className="flex items-center">
-                  <Image
-                    src="/logo.svg"
-                    alt="ConstruMax Logo"
-                    width={150}
-                    height={50}
-                    className="bg-gray-800 p-2 rounded-xl shadow-sm w-[120px] lg:w-[150px] h-auto"
-                  />
-                </Link>
-              </div>
-
-              <nav className="hidden lg:flex items-center gap-1 absolute left-1/2 -translate-x-1/2">
+              <nav className="flex h-10 items-center min-w-0 lg:absolute lg:left-1/2 lg:top-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2">
                 <Link
                   href="/productos"
-                  className="px-3 py-2 text-sm font-medium text-gray-800 hover:text-orange-600 transition-colors rounded-md"
+                  className="inline-flex h-full items-center px-1.5 sm:px-3 text-sm font-medium leading-none text-gray-800 hover:text-orange-600 transition-colors rounded-md"
                 >
                   Tienda
                 </Link>
                 <ContactanosMenu />
               </nav>
 
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={openSearch}
-                  className="lg:hidden p-2.5 text-gray-700 hover:text-orange-600 transition-colors rounded-xl hover:bg-orange-50"
-                >
-                  <MagnifyingGlassIcon className="h-6 w-6" />
-                  <span className="sr-only">Buscar</span>
-                </button>
-
-                <UserAccountMenu />
-
-                <CurrencySwitcher className="sm:hidden" />
-
-                <Link
-                  href="/carrito"
-                  className="lg:hidden relative p-2.5 text-gray-700 hover:text-orange-600 transition-colors rounded-xl hover:bg-orange-50"
-                >
-                  <ShoppingCartIcon className="h-6 w-6" />
-                  {totalItems > 0 && (
-                    <span className="absolute -top-1 -right-1 h-5 w-5 bg-orange-600 text-white text-xs font-bold rounded-full flex items-center justify-center">
-                      {Math.floor(totalItems) > 99
-                        ? "99+"
-                        : Math.floor(totalItems)}
-                    </span>
-                  )}
-                </Link>
-              </div>
+              <UserAccountMenu />
             </div>
           </div>
         </div>
@@ -244,33 +205,30 @@ export default function Header() {
           </div>
         </div>
 
-        {/* ROW 2: buscador — desktop siempre; mobile si hay beneficios o se abrió la búsqueda */}
+        {/* ROW 2: categorías, búsqueda, moneda y carrito */}
         <div
           ref={searchRowRef}
           className={cn(
             "relative border-b border-gray-100 bg-gray-50 overflow-visible",
-            searchOpen ? "z-[70]" : "z-40",
-            showBenefitsBar || searchOpen ? "block" : "hidden lg:block"
+            searchOpen ? "z-[70]" : "z-40"
           )}
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-2 lg:gap-4 h-[60px]">
               <button
                 type="button"
-                onClick={() => setMobileNavOpen(true)}
-                className="lg:hidden shrink-0 p-2 text-gray-700 hover:text-orange-600 rounded-md"
-              >
-                <MenuIcon className="h-5 w-5" />
-              </button>
-
-              <button
-                type="button"
                 onMouseEnter={openCategories}
                 onMouseLeave={scheduleCloseCategories}
-                onClick={() => setCategoriesExpanded((v) => !v)}
+                onClick={() => {
+                  if (window.innerWidth < 1024) {
+                    setMobileNavOpen(true);
+                    return;
+                  }
+                  setCategoriesExpanded((v) => !v);
+                }}
                 className={cn(
-                  "hidden lg:inline-flex items-center gap-2.5 shrink-0",
-                  "h-10 pl-1.5 pr-4 rounded-full",
+                  "inline-flex items-center gap-2 shrink-0",
+                  "h-10 pl-1.5 pr-1.5 sm:pr-4 rounded-full",
                   "bg-white border border-gray-200 shadow-sm",
                   "text-sm font-medium text-gray-800",
                   "hover:border-orange-300 hover:shadow transition-all",
@@ -280,7 +238,8 @@ export default function Header() {
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-orange-600 text-white">
                   <MenuIcon className="h-3.5 w-3.5" />
                 </span>
-                Categorías
+                <span className="hidden sm:inline">Categorías</span>
+                <span className="sr-only sm:hidden">Categorías</span>
               </button>
 
               <SearchDialog
@@ -289,7 +248,7 @@ export default function Header() {
                 inputRef={searchInputRef}
               />
 
-              <CurrencySwitcher className="hidden sm:inline-flex" />
+              <CurrencySwitcher />
 
               <Link
                 href="/carrito"

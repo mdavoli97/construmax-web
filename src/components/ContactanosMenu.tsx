@@ -20,16 +20,16 @@ export default function ContactanosMenu() {
   );
 
   return (
-    <div className="relative group/contact">
+    <div className="relative flex h-full items-center group/contact">
       <Link
         href="/contacto"
         className={cn(
-          "inline-flex items-center gap-1 px-3 py-2 text-sm font-medium text-gray-800",
+          "inline-flex h-full items-center gap-0.5 px-1.5 sm:px-3 text-sm font-medium leading-none text-gray-800",
           "hover:text-orange-600 transition-colors rounded-md"
         )}
       >
         Contáctanos
-        <ChevronDown className="h-3.5 w-3.5 text-gray-400 group-hover/contact:text-orange-600 transition-colors" />
+        <ChevronDown className="h-3.5 w-3.5 shrink-0 text-gray-400 group-hover/contact:text-orange-600 transition-colors" />
       </Link>
 
       <div
