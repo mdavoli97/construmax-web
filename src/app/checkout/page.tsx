@@ -510,23 +510,26 @@ export default function CheckoutPage() {
           quantity: number;
           currency_id: string;
           unit_price: number;
-        }> = cart.items.map((item) => ({
-          id: item.product.id,
-          title: item.product.name,
-          description: getProductDescription(item.product).substring(0, 256),
-          picture_url: item.product.primary_image || "",
-          category_id: item.product.category || "others",
-          quantity: item.quantity,
-          currency_id: "UYU",
-          unit_price: Math.round(
-            (item.product.price_group?.currency === "UYU"
-              ? item.product.price
-              : convertUSDToUYU(
-                  item.product.price,
-                  exchangeRate || 1
-                )) * ivaFactor
-          ),
-        }));
+        }> = cart.items.map((item) => {
+          const product = pricedProduct(item.product);
+          const currency = product.lock_to_uyu
+            ? "UYU"
+            : product.price_group?.currency || "USD";
+          const unitBeforeIva =
+            currency === "UYU"
+              ? product.price
+              : convertUSDToUYU(product.price, exchangeRate || 1);
+          return {
+            id: product.id,
+            title: product.name,
+            description: getProductDescription(product).substring(0, 256),
+            picture_url: product.primary_image || "",
+            category_id: product.category || "others",
+            quantity: item.quantity,
+            currency_id: "UYU",
+            unit_price: Math.round(unitBeforeIva * ivaFactor),
+          };
+        });
 
         // Si hay costo de envío, agregarlo como item
         if (shippingCost > 0) {
@@ -645,74 +648,6 @@ export default function CheckoutPage() {
 
       const result = await response.json();
       const order = result.order;
-
-      // Agregar los items al objeto order para WhatsApp
-      const orderWithItems = {
-        ...order,
-        items: orderData.items,
-      };
-
-      // ENVÍO DE EMAIL TEMPORALMENTE DESACTIVADO
-      /* try {
-        const emailResponse = await fetch("/api/send-order-email", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            orderNumber: order.id,
-            orderDate: new Date().toLocaleDateString("es-UY"),
-            customerName: customerData.name,
-            customerEmail: customerData.email,
-            customerPhone: customerData.phone,
-            items: orderData.items.map((item: any) => ({
-              name: item.product_name,
-              quantity: item.quantity,
-              price: item.unit_price,
-              total: item.total_price,
-            })),
-            subtotal: orderData.subtotal,
-            total: orderData.total,
-            paymentMethod:
-              selectedPaymentMethod === "cash"
-                ? "Efectivo"
-                : selectedPaymentMethod === "transfer"
-                  ? "Transferencia Bancaria"
-                  : "Tarjeta de Crédito/Débito",
-            paymentStatus: "Pendiente",
-            deliveryAddress:
-              shippingData.deliveryMethod === "delivery"
-                ? shippingData.deliveryAddress
-                : "Retiro en local",
-          }),
-        });
-
-        if (!emailResponse.ok) {
-          console.error("Error al enviar email de confirmación");
-        } else {
-          console.log("Email de confirmación enviado exitosamente");
-        }
-      } catch (emailError) {
-        console.error("Error enviando email:", emailError);
-        // No bloqueamos el flujo si falla el email
-      } */
-
-      // Importar servicio de WhatsApp
-      const { whatsappService } = await import("@/lib/whatsapp");
-
-      // Generar URLs de WhatsApp
-      const adminWhatsAppURL = whatsappService.generateWhatsAppURL(
-        settings.whatsapp || whatsappService.businessNumber,
-        whatsappService.generateAdminMessage(orderWithItems)
-      );
-
-      // Simular éxito según método de pago
-      const sendWhatsApp = confirm(
-        `Pedido #${order.id} registrado. ¿Abrir WhatsApp para enviarnos el detalle?`
-      );
-      if (sendWhatsApp) {
-        window.open(adminWhatsAppURL, "_blank");
-      }
 
       clearCart();
       router.push(
@@ -894,7 +829,7 @@ export default function CheckoutPage() {
                       <div>
                         <h3 className="font-medium text-gray-900">Efectivo</h3>
                         <p className="text-sm text-gray-500">
-                          Paga en efectivo en puntos autorizados
+                          Se paga al retirar o al recibir el envío
                         </p>
                       </div>
                     </div>
@@ -924,7 +859,7 @@ export default function CheckoutPage() {
                           Transferencia Bancaria
                         </h3>
                         <p className="text-sm text-gray-500">
-                          Transfiere desde tu banco online o app móvil
+                          Se confirma cuando el dinero entra en la cuenta
                         </p>
                       </div>
                     </div>
@@ -1699,14 +1634,16 @@ export default function CheckoutPage() {
                   <div className="text-sm text-blue-800">
                     {selectedPaymentMethod === "cash" && (
                       <p>
-                        Podrás pagar en efectivo en puntos autorizados. Te
-                        enviaremos las instrucciones por email.
+                        El pedido queda pendiente. El efectivo se paga al
+                        retirar en el local o al recibir el envío. No se entrega
+                        la mercadería antes del cobro.
                       </p>
                     )}
                     {selectedPaymentMethod === "transfer" && (
                       <p>
-                        Te enviaremos los datos bancarios para realizar la
-                        transferencia.
+                        Te mostramos la cuenta y el número de pedido. El pago se
+                        confirma cuando el dinero está acreditado, no solo con
+                        el comprobante.
                       </p>
                     )}
                     {selectedPaymentMethod === "card" && (

@@ -23,7 +23,9 @@ function CheckoutReturnContent() {
 
     const resolveAndRedirect = (
       mapped: "approved" | "pending" | "rejected",
-      redirectPaymentId?: string | null
+      redirectPaymentId?: string | null,
+      orderId?: number | string | null,
+      reference?: string | null
     ) => {
       sessionStorage.removeItem("mercadopago_preference_id");
       sessionStorage.removeItem("mercadopago_external_reference");
@@ -31,10 +33,17 @@ function CheckoutReturnContent() {
       if (mapped === "approved") {
         setStatus("approved");
         clearCart();
+        const params = new URLSearchParams();
+        if (orderId != null && String(orderId)) {
+          params.set("pedido", String(orderId));
+        }
+        const payment = redirectPaymentId || paymentId;
+        if (payment && payment !== "null") params.set("payment", String(payment));
+        const ref = reference || externalReference;
+        if (ref && ref !== "null") params.set("ref", ref);
         setTimeout(() => {
-          router.push(
-            `/success?payment=${redirectPaymentId || externalReference || ""}`
-          );
+          const query = params.toString();
+          router.push(query ? `/success?${query}` : "/success");
         }, 2000);
         return;
       }
@@ -63,7 +72,12 @@ function CheckoutReturnContent() {
                 | "approved"
                 | "pending"
                 | "rejected") || "rejected";
-            resolveAndRedirect(mapped, String(data.payment?.id || paymentId));
+            resolveAndRedirect(
+              mapped,
+              String(data.payment?.id || paymentId),
+              data.sync?.orderId,
+              data.payment?.external_reference
+            );
             return;
           }
         } catch (error) {
@@ -80,7 +94,7 @@ function CheckoutReturnContent() {
       }
 
       if (mpStatus === "approved") {
-        resolveAndRedirect("approved", paymentId);
+        resolveAndRedirect("approved", paymentId, null, externalReference);
       } else if (mpStatus === "pending" || mpStatus === "in_process") {
         resolveAndRedirect("pending", paymentId);
       } else {

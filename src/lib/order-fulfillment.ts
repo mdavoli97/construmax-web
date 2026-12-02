@@ -3,6 +3,7 @@ export type DeliveryMethod = "pickup" | "delivery" | string;
 export type OrderStatus =
   | "pending"
   | "pending_payment"
+  | "payment_review"
   | "payment_failed"
   | "paid"
   | "confirmed"
@@ -75,6 +76,8 @@ export function getStatusLabel(
       return "Pendiente";
     case "pending_payment":
       return "Pago pendiente";
+    case "payment_review":
+      return "Comprobante en verificación";
     case "payment_failed":
       return "Pago fallido";
     case "confirmed":
@@ -101,6 +104,8 @@ export function getStatusColorClass(status: string): string {
       return "bg-yellow-100 text-yellow-800";
     case "pending_payment":
       return "bg-amber-100 text-amber-800";
+    case "payment_review":
+      return "bg-sky-100 text-sky-800";
     case "payment_failed":
       return "bg-red-100 text-red-800";
     case "confirmed":
@@ -128,6 +133,7 @@ export function getAdminStatusOptions(
   const options: { value: string; label: string }[] = [
     { value: "pending", label: "Pendiente" },
     { value: "pending_payment", label: "Pago pendiente" },
+    { value: "payment_review", label: "Comprobante en verificación" },
     { value: "payment_failed", label: "Pago fallido" },
     { value: "confirmed", label: "Confirmar pago / Pedido confirmado" },
     { value: "preparing", label: "Preparando pedido" },
@@ -225,10 +231,24 @@ export function canTransitionStatus(
     return current !== "delivered" && current !== "cancelled";
   }
 
+  if (next === "payment_review") {
+    return (
+      current === "pending" ||
+      current === "pending_payment" ||
+      current === "payment_failed" ||
+      current === "payment_review"
+    );
+  }
+
+  if (next === "pending" || next === "pending_payment") {
+    return current === "payment_review" || current === next;
+  }
+
   if (next === "confirmed") {
     return (
       current === "pending" ||
       current === "pending_payment" ||
+      current === "payment_review" ||
       current === "payment_failed" ||
       current === "confirmed"
     );
@@ -251,6 +271,7 @@ export function canTransitionStatus(
 export const ALLOWED_ORDER_STATUSES = [
   "pending",
   "pending_payment",
+  "payment_review",
   "payment_failed",
   "confirmed",
   "preparing",

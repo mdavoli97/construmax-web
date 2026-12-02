@@ -113,6 +113,26 @@ export default function AjustesPage() {
           value={form.hoursSaturday}
           onChange={(value) => setText("hoursSaturday", value)}
         />
+        <Field
+          label="Banco para transferencias"
+          value={form.bankName}
+          onChange={(value) => setText("bankName", value)}
+        />
+        <Field
+          label="Titular de la cuenta"
+          value={form.bankHolder}
+          onChange={(value) => setText("bankHolder", value)}
+        />
+        <Field
+          label="Número de cuenta"
+          value={form.bankAccount}
+          onChange={(value) => setText("bankAccount", value)}
+        />
+        <Field
+          label="Nota de la transferencia (sucursal, alias u otra indicación)"
+          value={form.bankNotes}
+          onChange={(value) => setText("bankNotes", value)}
+        />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field
             label="Envío base (UYU, sin IVA)"

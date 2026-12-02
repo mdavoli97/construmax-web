@@ -88,6 +88,32 @@ export default function OrdersPage() {
     }
   };
 
+  const openProof = async (orderId: number) => {
+    try {
+      const response = await adminFetch(`/api/admin/orders/${orderId}/proof`);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.url) {
+        throw new Error(data.error || "No hay comprobante");
+      }
+      window.open(data.url, "_blank", "noopener,noreferrer");
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "No se pudo abrir el comprobante"
+      );
+    }
+  };
+
+  const confirmOfflinePayment = (order: Order) => {
+    const transfer = order.payment_method === "transfer";
+    const accepted = window.confirm(
+      transfer
+        ? "Confirmá solo si el dinero ya entró en la cuenta. El comprobante no alcanza."
+        : "¿Registrar que este pedido ya se cobró en efectivo?"
+    );
+    if (!accepted) return;
+    updateOrderStatus(order.id, "confirmed");
+  };
+
   const updateOrderStatus = async (orderId: number, newStatus: string) => {
     try {
       const response = await adminFetch(`/api/admin/orders/${orderId}`, {
@@ -145,8 +171,15 @@ export default function OrdersPage() {
   const filteredOrders = orders.filter((order) => {
     const haystack = `${order.id} ${order.customer_name} ${order.customer_email} ${order.customer_phone}`.toLowerCase();
     const matchesQuery = !query || haystack.includes(query.trim().toLowerCase());
+    const normalized = normalizeStatus(order.status);
     const matchesStatus =
-      statusFilter === "all" || normalizeStatus(order.status) === statusFilter;
+      statusFilter === "all" ||
+      (statusFilter === "awaiting_payment"
+        ? order.payment_method !== "card" &&
+          ["pending", "pending_payment", "payment_review", "payment_failed"].includes(
+            normalized
+          )
+        : normalized === statusFilter);
     return matchesQuery && matchesStatus;
   });
   const selected = orders.find((order) => order.id === selectedId) || null;
@@ -181,7 +214,9 @@ export default function OrdersPage() {
             className="rounded border border-gray-300 px-3 py-2 text-sm"
           >
             <option value="all">Todos los estados</option>
+            <option value="awaiting_payment">Pagos por confirmar</option>
             <option value="pending">Pendiente</option>
+            <option value="payment_review">Comprobante en verificación</option>
             <option value="pending_payment">Pago pendiente</option>
             <option value="confirmed">Confirmado</option>
             <option value="preparing">Preparando</option>
@@ -301,19 +336,32 @@ export default function OrdersPage() {
                       >
                         {selectedId === order.id ? "Ocultar detalle" : "Ver detalle"}
                       </button>
-                      {(order.payment_method === "cash" ||
-                        order.payment_method === "transfer") &&
-                        ["pending", "pending_payment", "payment_failed"].includes(
-                          normalizeStatus(order.status)
-                        ) && (
+                      {order.payment_method === "transfer" &&
+                        normalizeStatus(order.status) === "payment_review" && (
                           <button
                             type="button"
-                            onClick={() =>
-                              updateOrderStatus(order.id, "confirmed")
-                            }
+                            onClick={() => openProof(order.id)}
+                            className="block text-xs font-medium text-sky-700 underline"
+                          >
+                            Ver comprobante
+                          </button>
+                        )}
+                      {(order.payment_method === "cash" ||
+                        order.payment_method === "transfer") &&
+                        [
+                          "pending",
+                          "pending_payment",
+                          "payment_review",
+                          "payment_failed",
+                        ].includes(normalizeStatus(order.status)) && (
+                          <button
+                            type="button"
+                            onClick={() => confirmOfflinePayment(order)}
                             className="block w-full text-left text-xs font-medium text-emerald-700 hover:text-emerald-800 underline"
                           >
-                            Confirmar pago
+                            {order.payment_method === "cash"
+                              ? "Registrar cobro en efectivo"
+                              : "Confirmar dinero acreditado"}
                           </button>
                         )}
                       <select

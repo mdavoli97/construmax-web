@@ -13,6 +13,7 @@ import {
 } from "@/lib/customer-orders";
 import { getStatusColorClass } from "@/lib/order-fulfillment";
 import OrderTrackingStepper from "@/components/cuenta/OrderTrackingStepper";
+import { PaymentFollowUp } from "@/components/PaymentFollowUp";
 import { cn } from "@/lib/utils";
 
 export default function CuentaPedidosPage() {
@@ -181,6 +182,15 @@ export default function CuentaPedidosPage() {
                       )}
                     </div>
                   </div>
+
+                  <PaymentFollowUp
+                    orderId={order.id}
+                    method={order.payment_method}
+                    deliveryMethod={order.delivery_method}
+                    status={order.status}
+                    total={order.total}
+                    presetEmail={session?.user?.email || order.customer_email}
+                  />
 
                   <div>
                     <p className="text-xs text-gray-400 uppercase font-semibold mb-2">

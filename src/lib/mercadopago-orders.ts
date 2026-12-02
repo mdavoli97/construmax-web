@@ -1,5 +1,6 @@
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { mapPaymentStatus } from "@/lib/mercadopago";
+import { sendOrderEvent } from "@/lib/order-emails";
 import {
   isFulfillmentStatus,
   normalizeStatus,
@@ -40,6 +41,7 @@ export async function syncOrderFromMercadoPagoPayment(
 ): Promise<{
   updated: boolean;
   skipped: boolean;
+  orderId?: number | null;
   orderStatus?: string;
   externalReference?: string | null;
   error?: string;
@@ -52,6 +54,7 @@ export async function syncOrderFromMercadoPagoPayment(
     return {
       updated: false,
       skipped: true,
+      orderId: null,
       externalReference,
       error: "Falta external_reference o payment id",
     };
@@ -69,6 +72,7 @@ export async function syncOrderFromMercadoPagoPayment(
     return {
       updated: false,
       skipped: false,
+      orderId: null,
       orderStatus,
       externalReference,
       error: fetchError.message,
@@ -79,6 +83,7 @@ export async function syncOrderFromMercadoPagoPayment(
     return {
       updated: false,
       skipped: true,
+      orderId: null,
       orderStatus,
       externalReference,
       error: "Orden no encontrada",
@@ -103,6 +108,7 @@ export async function syncOrderFromMercadoPagoPayment(
     return {
       updated: false,
       skipped: true,
+      orderId: existing.id,
       orderStatus: nextStatus,
       externalReference,
     };
@@ -124,15 +130,28 @@ export async function syncOrderFromMercadoPagoPayment(
     return {
       updated: false,
       skipped: false,
+      orderId: existing.id,
       orderStatus,
       externalReference,
       error: updateError.message,
     };
   }
 
+  const justConfirmed =
+    nextStatus === "confirmed" &&
+    normalizeStatus(existing.status) !== "confirmed";
+  if (justConfirmed) {
+    try {
+      await sendOrderEvent(existing.id, "received");
+    } catch (emailError) {
+      console.error("No se pudo enviar la confirmación:", emailError);
+    }
+  }
+
   return {
     updated: true,
     skipped: false,
+    orderId: existing.id,
     orderStatus: nextStatus,
     externalReference,
   };

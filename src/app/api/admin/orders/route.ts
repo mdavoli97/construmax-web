@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { adminUnauthorized, requireAdmin } from "@/lib/admin-session";
 import { getSiteSettings, SALES_CLOSED_MESSAGE } from "@/lib/site-settings";
+import { sendOrderEvent } from "@/lib/order-emails";
 
 interface OrderItem {
   product_id: string;
@@ -146,6 +147,16 @@ export async function POST(request: NextRequest) {
       orderData.external_reference = external_reference;
     }
 
+    // La secuencia de Postgres quedó adelante de las pruebas borradas.
+    // El próximo pedido vacío vuelve a empezar en 1.
+    const { data: lastOrder } = await supabase
+      .from("orders")
+      .select("id")
+      .order("id", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    orderData.id = (lastOrder?.id || 0) + 1;
+
     const { data: order, error: orderError } = await supabase
       .from("orders")
       .insert(orderData)
@@ -185,6 +196,14 @@ export async function POST(request: NextRequest) {
           },
           { status: 500 },
         );
+      }
+    }
+
+    if (payment_method !== "card") {
+      try {
+        await sendOrderEvent(order.id, "received");
+      } catch (emailError) {
+        console.error("No se pudo enviar la confirmación:", emailError);
       }
     }
 

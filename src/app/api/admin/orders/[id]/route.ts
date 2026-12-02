@@ -7,6 +7,7 @@ import {
 } from "@/lib/order-fulfillment";
 import { adminUnauthorized, requireAdmin } from "@/lib/admin-session";
 import { notifyOrderStatusChange } from "@/lib/order-notify";
+import { eventForStatus, sendOrderEvent } from "@/lib/order-emails";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -74,6 +75,18 @@ export async function PATCH(
         { error: "Error al actualizar la orden" },
         { status: 500 }
       );
+    }
+
+    const event = eventForStatus(status);
+    if (
+      event &&
+      normalizeStatus(existing.status) !== normalizeStatus(status)
+    ) {
+      try {
+        await sendOrderEvent(Number(existing.id), event);
+      } catch (emailError) {
+        console.error("No se pudo enviar el mail del pedido:", emailError);
+      }
     }
 
     const notification = await notifyOrderStatusChange(

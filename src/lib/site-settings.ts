@@ -11,6 +11,10 @@ export type SiteSettings = {
   documentFromUyu: number;
   ivaRate: number;
   salesOpen: boolean;
+  bankName: string;
+  bankHolder: string;
+  bankAccount: string;
+  bankNotes: string;
 };
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
@@ -25,6 +29,10 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   documentFromUyu: 30000,
   ivaRate: 0.22,
   salesOpen: true,
+  bankName: "",
+  bankHolder: "",
+  bankAccount: "",
+  bankNotes: "",
 };
 
 export const SALES_CLOSED_MESSAGE =
@@ -91,6 +99,14 @@ export function mergeSettings(partial: unknown): SiteSettings {
       typeof source.salesOpen === "boolean"
         ? source.salesOpen
         : DEFAULT_SITE_SETTINGS.salesOpen,
+    bankName:
+      typeof source.bankName === "string" ? source.bankName.trim() : "",
+    bankHolder:
+      typeof source.bankHolder === "string" ? source.bankHolder.trim() : "",
+    bankAccount:
+      typeof source.bankAccount === "string" ? source.bankAccount.trim() : "",
+    bankNotes:
+      typeof source.bankNotes === "string" ? source.bankNotes.trim() : "",
   };
 }
 

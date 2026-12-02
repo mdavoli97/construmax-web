@@ -1,5 +1,4 @@
-import { Resend } from "resend";
-import { getStatusLabel } from "@/lib/order-fulfillment";
+import { getStatusLabel, normalizeStatus } from "@/lib/order-fulfillment";
 
 type OrderNotice = {
   id: number | string;
@@ -22,29 +21,39 @@ export async function notifyOrderStatusChange(
   status: string
 ) {
   const label = getStatusLabel(status, order.delivery_method || "delivery");
-  const text = `Hola ${order.customer_name || ""}. Tu pedido #${order.id} en ConstruMax ahora está: ${label}.`;
+  const name = order.customer_name || "";
+  const text = statusMessage(name, order.id, status, label);
   const phone = order.customer_phone ? whatsappPhone(order.customer_phone) : "";
   const whatsappUrl = phone
     ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
     : null;
 
-  let emailSent = false;
-  if (process.env.RESEND_API_KEY && order.customer_email) {
-    try {
-      const resend = new Resend(process.env.RESEND_API_KEY);
-      await resend.emails.send({
-        from:
-          process.env.RESEND_FROM_EMAIL ||
-          "ConstruMax <onboarding@resend.dev>",
-        to: order.customer_email,
-        subject: `Pedido #${order.id}: ${label}`,
-        text,
-      });
-      emailSent = true;
-    } catch (error) {
-      console.error("No se pudo avisar el cambio de estado por email:", error);
-    }
-  }
+  return { emailSent: false, whatsappUrl, label };
+}
 
-  return { emailSent, whatsappUrl, label };
+function statusMessage(
+  name: string,
+  orderId: number | string,
+  status: string,
+  label: string
+) {
+  const hello = `Hola ${name}.`.trim();
+  switch (normalizeStatus(status)) {
+    case "payment_review":
+      return `${hello} Recibimos el comprobante del pedido #${orderId}. Lo verificamos contra el ingreso en la cuenta. El pedido sigue pendiente hasta esa confirmación.`;
+    case "confirmed":
+      return `${hello} Confirmamos el pago del pedido #${orderId}. Empezamos a prepararlo.`;
+    case "preparing":
+      return `${hello} Estamos preparando tu pedido #${orderId}.`;
+    case "in_transit":
+      return `${hello} Tu pedido #${orderId} está en camino.`;
+    case "ready_for_pickup":
+      return `${hello} Tu pedido #${orderId} está listo para retirar en el local.`;
+    case "delivered":
+      return `${hello} Registramos la entrega del pedido #${orderId}. Gracias por tu compra.`;
+    case "cancelled":
+      return `${hello} El pedido #${orderId} fue cancelado. Si tenés una duda, escribinos.`;
+    default:
+      return `${hello} Tu pedido #${orderId} en ConstruMax ahora está: ${label}.`;
+  }
 }
