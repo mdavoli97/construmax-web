@@ -228,8 +228,8 @@ export default function Header() {
                   setCategoriesExpanded((v) => !v);
                 }}
                 className={cn(
-                  "inline-flex items-center gap-2 shrink-0",
-                  "h-10 pl-1.5 pr-1.5 sm:pr-4 rounded-full",
+                  "inline-flex items-center justify-center gap-2 shrink-0",
+                  "h-10 min-h-10 w-10 min-w-10 sm:w-auto sm:min-w-0 sm:pl-1.5 sm:pr-4 rounded-full",
                   "bg-white border border-gray-200 shadow-sm",
                   "text-sm font-medium text-gray-800",
                   "hover:border-orange-300 hover:shadow transition-all",
@@ -237,7 +237,7 @@ export default function Header() {
                 )}
               >
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-orange-600 text-white">
-                  <MenuIcon className="h-3.5 w-3.5" />
+                  <MenuIcon className="h-4 w-4" />
                 </span>
                 <span className="hidden sm:inline">Categorías</span>
                 <span className="sr-only sm:hidden">Categorías</span>
@@ -255,8 +255,8 @@ export default function Header() {
                 href="/carrito"
                 aria-label="Carrito"
                 className={cn(
-                  "relative inline-flex items-center gap-2 shrink-0",
-                  "h-10 px-2 lg:px-4 rounded-full",
+                  "relative inline-flex items-center justify-center gap-2 shrink-0",
+                  "h-10 min-h-10 w-10 min-w-10 lg:w-auto lg:min-w-0 lg:px-4 rounded-full",
                   "bg-white border border-gray-200",
                   "text-sm font-medium text-gray-800",
                   "hover:border-orange-300 hover:text-orange-600 transition-all"

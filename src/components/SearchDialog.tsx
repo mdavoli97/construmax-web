@@ -150,7 +150,7 @@ export default function SearchDialog({
     <div ref={containerRef} className="relative flex-1 min-w-0">
       <div
         className={cn(
-          "flex items-center gap-3 h-10 px-3 lg:px-4",
+          "flex items-center gap-2 h-10 px-3 lg:gap-3 lg:px-4",
           "text-sm bg-white rounded-full border transition-all",
           open
             ? "border-orange-300 shadow-sm ring-2 ring-orange-100"
@@ -171,9 +171,6 @@ export default function SearchDialog({
           className="flex-1 min-w-0 bg-transparent text-sm font-medium text-gray-800 placeholder:text-gray-500 outline-none"
           autoComplete="off"
         />
-        <kbd className="hidden xl:inline-flex items-center rounded-md border border-gray-200 bg-gray-50 px-2 py-0.5 text-[10px] font-medium text-gray-400">
-          Ctrl K
-        </kbd>
       </div>
 
       {open && (

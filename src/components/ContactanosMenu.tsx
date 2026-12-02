@@ -34,13 +34,13 @@ export default function ContactanosMenu() {
 
       <div
         className={cn(
-          "absolute left-0 top-full z-50 pt-2",
+          "fixed inset-x-4 top-16 z-50 pt-2 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:w-[340px]",
           "opacity-0 invisible translate-y-1 pointer-events-none",
           "group-hover/contact:opacity-100 group-hover/contact:visible group-hover/contact:translate-y-0 group-hover/contact:pointer-events-auto",
           "transition-all duration-200 ease-out"
         )}
       >
-        <div className="w-[340px] bg-white border border-gray-200 shadow-xl rounded-xl overflow-hidden">
+        <div className="w-full bg-white border border-gray-200 shadow-xl rounded-xl overflow-hidden">
           <div className="p-5 space-y-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-orange-600 mb-2">

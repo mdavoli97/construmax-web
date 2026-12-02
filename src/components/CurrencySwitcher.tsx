@@ -16,7 +16,7 @@ export default function CurrencySwitcher({
   return (
     <div
       className={cn(
-        "inline-flex items-center h-10 rounded-full border border-gray-200 bg-white p-0.5 shrink-0",
+        "inline-flex h-10 items-center rounded-full border border-gray-200 bg-white px-1 lg:p-0.5 shrink-0",
         className
       )}
       role="group"
@@ -30,7 +30,7 @@ export default function CurrencySwitcher({
             type="button"
             onClick={() => setDisplayCurrency(currency)}
             className={cn(
-              "h-full px-2 text-xs font-semibold leading-none rounded-full transition-colors",
+              "inline-flex h-7 min-h-0 min-w-0 items-center justify-center px-2.5 text-xs font-semibold leading-none rounded-full transition-colors lg:h-full lg:px-2",
               active
                 ? "bg-[#9a3412] text-white"
                 : "text-gray-600 hover:text-[#9a3412]"

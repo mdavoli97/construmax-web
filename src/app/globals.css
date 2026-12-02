@@ -138,6 +138,13 @@
       min-height: 44px;
       min-width: 44px;
     }
+
+    /* La barra ya define el alto de sus controles. Si no, el fondo de la moneda se sale del switch. */
+    header button,
+    header a {
+      min-height: 0;
+      min-width: 0;
+    }
   }
 
   /* Mejoras de tipografía responsiva */

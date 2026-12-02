@@ -94,7 +94,7 @@ export default function ClientLayout({
         />
       </head>
       <body
-        className={`${inter.className} antialiased min-h-screen ${
+        className={`${inter.className} antialiased min-h-screen overflow-x-clip ${
           isAdminRoute ? "" : "flex flex-col"
         }`}
       >
