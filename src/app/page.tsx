@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { productService } from "@/lib/services";
 import FeaturedProducts from "@/components/FeaturedProducts";
 import StructuredData from "@/components/StructuredData";
-import TypingText from "@/components/ui/shadcn-io/typing-text";
 import {
   organizationSchema,
   localBusinessSchema,
@@ -11,13 +9,10 @@ import {
   siteNavigationSchema,
 } from "@/lib/schemas";
 import { whyChooseUs, withShippingBenefit } from "@/lib/benefits";
-import { getSiteSettings } from "@/lib/site-settings";
-import { getBanners } from "@/lib/banners";
-import { getFeaturedProductIds } from "@/lib/featured-products";
+import { getHomeData } from "@/lib/public-cache";
 import PromoCarousel from "@/components/PromoCarousel";
 
-// Forzar revalidación en cada request para productos destacados
-export const revalidate = 0;
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   alternates: {
@@ -29,12 +24,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [settings, banners, featuredIds] = await Promise.all([
-    getSiteSettings(),
-    getBanners(),
-    getFeaturedProductIds(),
-  ]);
-  const featuredProducts = await productService.getByIds(featuredIds);
+  const { settings, banners, featuredProducts } = await getHomeData();
 
   return (
     <div className="min-h-screen">
@@ -51,27 +41,17 @@ export default async function HomePage() {
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-b from-orange-50/80 via-white to-white text-gray-900">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(252,94,20,0.12),_transparent_55%)]" />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-          <div className="text-center max-w-3xl mx-auto">
-            <div className="mb-4 sm:mb-5 flex h-[5.5rem] sm:h-[6.5rem] md:h-[7.5rem] lg:h-[9rem] items-center justify-center overflow-hidden">
-              <TypingText
-                text={[
-                  "ConstruMax",
-                  "Materiales de Construcción",
-                  "Barraca de Hierros",
-                ]}
-                as="h1"
-                className="!block w-full text-center text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.15] text-orange-600"
-                typingSpeed={100}
-                pauseDuration={2000}
-                deletingSpeed={50}
-                loop={true}
-                showCursor={true}
-                cursorCharacter="|"
-                cursorClassName="text-orange-600"
-              />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+          <div className="@container text-center max-w-4xl mx-auto">
+            <div className="mb-5 sm:mb-6">
+              <h1 className="whitespace-nowrap text-[clamp(1.35rem,7.4cqw,4.25rem)] font-bold leading-none tracking-tight text-[#c2410c]">
+                Materiales de construcción
+              </h1>
+              <p className="mt-3 text-lg font-medium text-gray-700 sm:text-xl">
+                Barraca de hierros
+              </p>
             </div>
-            <p className="text-lg sm:text-xl text-gray-600">
+            <p className="text-xl sm:text-2xl text-gray-600">
               Encontrá los mejores precios del mercado.
             </p>
           </div>
@@ -81,9 +61,9 @@ export default async function HomePage() {
             id="why-choose-us"
             className="mt-8 pt-6 border-t border-orange-100/80"
           >
-            <p className="text-center text-sm font-semibold uppercase tracking-wide text-orange-600 mb-6">
+            <h2 className="text-center text-sm font-semibold uppercase tracking-wide text-[#9a3412] mb-6">
               ¿Por qué elegirnos?
-            </p>
+            </h2>
             <ul className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 max-w-5xl mx-auto">
               {withShippingBenefit(whyChooseUs, settings.freeShippingFromUyu).map(({ icon: Icon, title, description }) => (
                 <li
@@ -115,7 +95,7 @@ export default async function HomePage() {
           <div className="text-center mt-10 sm:mt-12">
             <Link
               href="/productos"
-              className="inline-flex items-center justify-center px-8 py-4 text-lg font-medium text-orange-600 bg-white border border-orange-200 rounded-xl hover:border-orange-300 hover:bg-orange-50 transition-all duration-200 shadow-lg hover:shadow-xl"
+              className="inline-flex items-center justify-center px-8 py-4 text-lg font-medium text-[#9a3412] bg-white border border-orange-200 rounded-xl hover:border-orange-300 hover:bg-orange-50 transition-all duration-200 shadow-lg hover:shadow-xl"
             >
               Ver Todos los Productos
             </Link>
@@ -141,7 +121,7 @@ export default async function HomePage() {
               </p>
               <Link
                 href="/productos"
-                className="inline-flex items-center justify-center px-8 py-4 text-lg font-medium text-orange-600 bg-white border border-orange-200 rounded-xl hover:border-orange-300 hover:bg-orange-50 transition-all duration-200 shadow-lg hover:shadow-xl"
+                className="inline-flex items-center justify-center px-8 py-4 text-lg font-medium text-[#9a3412] bg-white border border-orange-200 rounded-xl hover:border-orange-300 hover:bg-orange-50 transition-all duration-200 shadow-lg hover:shadow-xl"
               >
                 Conoce Nuestros Productos
               </Link>

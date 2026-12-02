@@ -1,13 +1,7 @@
-"use client";
-
 import { SALES_CLOSED_MESSAGE } from "@/lib/site-settings";
-import { useSiteSettings } from "@/lib/use-site-settings";
 
-export default function SalesClosedNotice() {
-  const settings = useSiteSettings();
-  if (settings.salesOpen) return null;
-
-  const phone = (settings.whatsapp || "").replace(/\D/g, "");
+export default function SalesClosedNotice({ whatsapp }: { whatsapp: string }) {
+  const phone = (whatsapp || "").replace(/\D/g, "");
   const whatsappUrl = phone
     ? `https://wa.me/${phone}?text=${encodeURIComponent(
         "Hola, vi que la web está en mantenimiento y quiero hacer un pedido."
@@ -26,7 +20,7 @@ export default function SalesClosedNotice() {
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center justify-center rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700"
+            className="inline-flex shrink-0 items-center justify-center rounded-lg bg-[#166534] px-4 py-2 text-sm font-semibold text-white hover:bg-[#14532d]"
           >
             Escribir por WhatsApp
           </a>

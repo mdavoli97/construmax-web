@@ -97,9 +97,9 @@ export default function ContactanosMenu() {
           <div className="border-t border-gray-100 px-5 py-3 bg-gray-50">
             <Link
               href="/contacto"
-              className="block text-center text-sm font-semibold text-orange-600 hover:text-orange-700"
+              className="block text-center text-sm font-semibold text-[#9a3412] hover:text-orange-800"
             >
-              Más información
+              Ver la página de contacto
             </Link>
           </div>
         </div>

@@ -153,6 +153,7 @@ export default function Header() {
                   alt="ConstruMax Logo"
                   width={150}
                   height={50}
+                  priority
                   className="bg-gray-800 p-2 rounded-xl shadow-sm w-[104px] sm:w-[120px] lg:w-[150px] h-auto"
                 />
               </Link>
@@ -252,6 +253,7 @@ export default function Header() {
 
               <Link
                 href="/carrito"
+                aria-label="Carrito"
                 className={cn(
                   "relative inline-flex items-center gap-2 shrink-0",
                   "h-10 px-2 lg:px-4 rounded-full",
@@ -263,7 +265,7 @@ export default function Header() {
                 <ShoppingCartIcon className="h-5 w-5" />
                 <span className="hidden lg:inline">Carrito</span>
                 {totalItems > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 bg-orange-600 text-white text-[11px] font-bold rounded-full flex items-center justify-center">
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 bg-[#9a3412] text-white text-[11px] font-bold rounded-full flex items-center justify-center">
                     {Math.floor(totalItems) > 99
                       ? "99+"
                       : Math.floor(totalItems)}

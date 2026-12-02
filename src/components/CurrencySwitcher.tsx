@@ -32,8 +32,8 @@ export default function CurrencySwitcher({
             className={cn(
               "h-full px-2 text-xs font-semibold leading-none rounded-full transition-colors",
               active
-                ? "bg-orange-600 text-white"
-                : "text-gray-500 hover:text-orange-600"
+                ? "bg-[#9a3412] text-white"
+                : "text-gray-600 hover:text-[#9a3412]"
             )}
             aria-pressed={active}
           >

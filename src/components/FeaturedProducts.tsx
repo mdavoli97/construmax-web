@@ -35,6 +35,7 @@ function FeaturedProductCard({ product }: { product: Product }) {
         <ProductImage
           src={product.primary_image || ""}
           alt={product.name}
+          sizes="(max-width: 640px) 360px, (max-width: 1024px) 45vw, 280px"
           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
         />
       </div>
@@ -63,7 +64,7 @@ function FeaturedProductCard({ product }: { product: Product }) {
             event.stopPropagation();
             router.push(href);
           }}
-          className="w-full inline-flex items-center gap-2 justify-center px-4 py-2 text-sm font-medium text-orange-600 bg-white border border-orange-200 rounded-lg hover:border-orange-300 hover:bg-orange-50 transition-all duration-200"
+          className="w-full inline-flex items-center gap-2 justify-center px-4 py-2 text-sm font-medium text-[#9a3412] bg-white border border-orange-200 rounded-lg hover:border-orange-300 hover:bg-orange-50 transition-all duration-200"
         >
           <EyeIcon className="h-4 w-4" />
           Ver producto

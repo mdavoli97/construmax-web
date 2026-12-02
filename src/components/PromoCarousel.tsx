@@ -27,11 +27,15 @@ export default function PromoCarousel({ banners }: { banners: PromoBanner[] }) {
           className="w-full"
         >
           <CarouselContent className="-ml-0">
-            {banners.map((banner) => {
+            {banners.map((banner, index) => {
               const image = (
                 <img
                   src={banner.imageUrl}
                   alt={banner.alt || "Publicidad"}
+                  width={1600}
+                  height={800}
+                  loading={index === 0 ? "eager" : "lazy"}
+                  decoding="async"
                   className="h-full w-full object-cover"
                 />
               );

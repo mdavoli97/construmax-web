@@ -17,8 +17,12 @@ const inter = Inter({
 
 export default function ClientLayout({
   children,
+  salesOpen,
+  whatsapp,
 }: Readonly<{
   children: React.ReactNode;
+  salesOpen: boolean;
+  whatsapp: string;
 }>) {
   const pathname = usePathname();
   const isAdminRoute = pathname?.startsWith("/admin");
@@ -38,17 +42,6 @@ export default function ClientLayout({
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="icon" type="image/x-icon" href="/favicon.ico" />
         <link rel="manifest" href="/manifest.json" />
-
-        {/* Preconnect para mejorar performance */}
-        <link rel="preconnect" href="https://res.cloudinary.com" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-
-        {/* DNS Prefetch para dominios externos */}
 
         {/* Schema.org Organization markup */}
         <script
@@ -108,7 +101,9 @@ export default function ClientLayout({
         <ExchangeRateProvider>
           <CustomerAuthProvider>
             {!isAdminRoute && <Header />}
-            {!isAdminRoute && <SalesClosedNotice />}
+            {!isAdminRoute && !salesOpen && (
+              <SalesClosedNotice whatsapp={whatsapp} />
+            )}
             <main
               className={
                 isAdminRoute ? "" : "flex-1 w-full lg:pl-[60px]"

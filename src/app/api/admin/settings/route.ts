@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { adminUnauthorized, requireAdmin } from "@/lib/admin-session";
 import { getSiteSettings, saveSiteSettings } from "@/lib/site-settings";
@@ -19,6 +20,8 @@ export async function PUT(request: NextRequest) {
         { status: 500 }
       );
     }
+    revalidateTag("site-settings");
+    revalidateTag("home-page");
     return NextResponse.json({ success: true, settings: result.settings });
   } catch (error) {
     console.error("Error saving site settings:", error);

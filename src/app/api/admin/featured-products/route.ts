@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { adminUnauthorized, requireAdmin } from "@/lib/admin-session";
 import {
@@ -24,6 +25,7 @@ export async function PUT(request: NextRequest) {
         { status: 500 }
       );
     }
+    revalidateTag("home-page");
     return NextResponse.json({
       success: true,
       productIds: result.productIds,

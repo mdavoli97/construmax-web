@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ClientLayout from "./layout.client";
+import { getCachedSiteSettings } from "@/lib/public-cache";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.construmax.com.uy"),
@@ -77,10 +78,15 @@ export const metadata: Metadata = {
   classification: "Materiales de Construcción y Metalúrgica",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return <ClientLayout>{children}</ClientLayout>;
+  const settings = await getCachedSiteSettings();
+  return (
+    <ClientLayout salesOpen={settings.salesOpen} whatsapp={settings.whatsapp}>
+      {children}
+    </ClientLayout>
+  );
 }

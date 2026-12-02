@@ -120,7 +120,7 @@ export default function Footer() {
               <Link
                 href="/about"
                 target="_blank"
-                className="text-gray-300 hover:text-orange-400 transition-colors"
+                className="text-orange-300 underline underline-offset-2 hover:text-orange-200"
               >
                 MDEV
               </Link>
