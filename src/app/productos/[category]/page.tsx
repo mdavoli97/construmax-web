@@ -25,10 +25,14 @@ export async function generateMetadata({
 
   const products = await productService.getByCategory(category);
   const productCount = products.length;
+  const detail = categoryInfo.description?.replace(/\s+/g, " ").trim();
+  const description = detail
+    ? `${categoryInfo.name} en ConstruMax. ${detail} ${productCount} productos con precios y pedido online.`
+    : `${categoryInfo.name} en ConstruMax. ${productCount} productos con precios y pedido online en Montevideo.`;
 
   return {
-    title: `${categoryInfo.name} - Materiales de Construcción Uruguay`,
-    description: `🏗️ ${categoryInfo.description} ✅ ${productCount} productos disponibles en ${categoryInfo.name}. 🚚 Envío gratis en compras superiores a $50.000 en Uruguay.`,
+    title: categoryInfo.name,
+    description,
     keywords: [
       `${categoryInfo.name.toLowerCase()} construcción`,
       `materiales ${categoryInfo.name.toLowerCase()} Uruguay`,
@@ -38,8 +42,8 @@ export async function generateMetadata({
       "construcción Uruguay",
     ],
     openGraph: {
-      title: `${categoryInfo.name} - Materiales de Construcción | ConstruMax`,
-      description: `🏗️ ${categoryInfo.description} ✅ ${productCount} productos disponibles. 🚚 Envío gratis +$50.000`,
+      title: `${categoryInfo.name} | ConstruMax`,
+      description,
       url: `https://www.construmax.com.uy/productos/${category}`,
       images: [
         {
@@ -51,8 +55,8 @@ export async function generateMetadata({
       ],
     },
     twitter: {
-      title: `${categoryInfo.name} - Materiales de Construcción Uruguay`,
-      description: `🏗️ ${categoryInfo.description} ✅ ${productCount} productos disponibles.`,
+      title: categoryInfo.name,
+      description,
     },
     alternates: {
       canonical: `https://www.construmax.com.uy/productos/${category}`,

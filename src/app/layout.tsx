@@ -4,12 +4,11 @@ import ClientLayout from "./layout.client";
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.construmax.com.uy"),
   title: {
-    default:
-      "ConstruMax - Tienda Online ¡Todo lo que necesitas para construir!",
+    default: "ConstruMax | Materiales de construcción en Uruguay",
     template: "%s | ConstruMax",
   },
   description:
-    "Materiales de construcción, barraca de hierros, portland. Encontrá los mejores precios del mercado en ConstruMax.",
+    "Barraca de hierros, portland y materiales de construcción en Montevideo. Catálogo con precios y pedidos online.",
   keywords: [
     "materiales construcción Uruguay",
     "ConstruMax",
@@ -40,9 +39,9 @@ export const metadata: Metadata = {
     locale: "es_UY",
     url: "https://www.construmax.com.uy/",
     siteName: "ConstruMax",
-    title: "ConstruMax - Tienda Online ¡Todo lo que necesitas para construir!",
+    title: "ConstruMax | Materiales de construcción en Uruguay",
     description:
-      "Materiales de construcción, barraca de hierros, portland. Encontrá los mejores precios del mercado en ConstruMax.",
+      "Barraca de hierros, portland y materiales de construcción en Montevideo. Catálogo con precios y pedidos online.",
     images: [
       {
         url: "/og-image.jpg",
@@ -56,13 +55,10 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@ConstruMax",
     creator: "@ConstruMax",
-    title: "ConstruMax - Materiales de Construcción Uruguay",
+    title: "ConstruMax | Materiales de construcción en Uruguay",
     description:
-      "Materiales de construcción, barraca de hierros, portland. Encontra los mejores precios del mercado en ConstruMax.",
+      "Barraca de hierros, portland y materiales de construcción en Montevideo. Catálogo con precios y pedidos online.",
     images: ["/twitter-image.jpg"],
-  },
-  alternates: {
-    canonical: "https://www.construmax.com.uy/",
   },
   verification: {
     google: "VR3BjiW5XRkz9GM09GJ3wYu6fhE-K8MLL6Lfk4Sgzfk",

@@ -1,4 +1,10 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+
+export const metadata: Metadata = {
+  title: 'Pago fallido',
+  robots: { index: false, follow: false },
+};
 import { XCircleIcon } from '@heroicons/react/24/outline';
 
 export default function FailurePage() {

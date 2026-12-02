@@ -8,22 +8,13 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: [
-          "/admin/",
-          "/api/",
-          "/checkout/",
-          "/carrito/",
-          "/_next/",
-          "/static/",
-          "/*.json",
-          "/test-*",
-        ],
+        disallow: ["/admin/", "/api/", "/_next/", "/static/", "/*.json", "/test-*"],
       },
       // Reglas específicas para bots de Google
       {
         userAgent: "Googlebot",
         allow: "/",
-        disallow: ["/admin/", "/api/webhook/", "/checkout/", "/carrito/"],
+        disallow: ["/admin/", "/api/webhook/"],
       },
       // Permitir acceso a Googlebot-Image para imágenes
       {

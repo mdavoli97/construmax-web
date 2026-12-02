@@ -9,9 +9,9 @@ import { productListSchema, breadcrumbSchema } from "@/lib/schemas";
 export const revalidate = 0;
 
 export const metadata: Metadata = {
-  title: "Productos de Construcción y Metalúrgica - Catálogo Completo",
+  title: "Catálogo de materiales",
   description:
-    "🛍️ Explora nuestro catálogo completo de materiales de construcción y metalúrgica. Cemento, hierros, herramientas, electricidad, plomería y más. ✅ Mejores precios en Uruguay 🚚 Envío gratis +$50.000",
+    "Cemento, hierros, herramientas y materiales de construcción en Uruguay. Mirá precios y hacé tu pedido en ConstruMax.",
   keywords: [
     "catálogo construcción Uruguay",
     "productos construcción completo",
@@ -21,10 +21,9 @@ export const metadata: Metadata = {
     "materiales obra completos",
   ],
   openGraph: {
-    title:
-      "Productos de Construcción y Metalúrgica - Catálogo Completo | ConstruMax",
+    title: "Catálogo de materiales | ConstruMax",
     description:
-      "🛍️ Explora nuestro catálogo completo de materiales de construcción y metalúrgica. Cemento, hierros, herramientas, electricidad, plomería y más.",
+      "Cemento, hierros, herramientas y materiales de construcción en Uruguay. Precios y pedidos online.",
     url: "https://www.construmax.com.uy/productos",
     images: [
       {
@@ -36,9 +35,9 @@ export const metadata: Metadata = {
     ],
   },
   twitter: {
-    title: "Productos de Construcción y Metalúrgica - Catálogo Completo",
+    title: "Catálogo de materiales",
     description:
-      "🛍️ Explora nuestro catálogo completo de materiales de construcción y metalúrgica en Uruguay.",
+      "Cemento, hierros, herramientas y materiales de construcción en Uruguay.",
   },
   alternates: {
     canonical: "https://www.construmax.com.uy/productos",
@@ -75,7 +74,7 @@ export default async function ProductosPage() {
         {/* Header */}
         <div className="mb-6 sm:mb-8">
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
-            Nuestros Productos
+            Catálogo de materiales
           </h1>
           <p className="text-gray-600 text-sm sm:text-base">
             Encuentra todo lo que necesitas para tu proyecto de construcción

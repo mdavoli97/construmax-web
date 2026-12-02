@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ClockIcon } from "@heroicons/react/24/outline";
+
+export const metadata: Metadata = {
+  title: "Pago pendiente",
+  robots: { index: false, follow: false },
+};
 
 export default async function PendingPage({
   searchParams,

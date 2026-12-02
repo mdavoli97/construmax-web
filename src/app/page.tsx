@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { productService } from "@/lib/services";
 import FeaturedProducts from "@/components/FeaturedProducts";
@@ -17,6 +18,15 @@ import PromoCarousel from "@/components/PromoCarousel";
 
 // Forzar revalidación en cada request para productos destacados
 export const revalidate = 0;
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "https://www.construmax.com.uy/",
+  },
+  openGraph: {
+    url: "https://www.construmax.com.uy/",
+  },
+};
 
 export default async function HomePage() {
   const [settings, banners, featuredIds] = await Promise.all([
