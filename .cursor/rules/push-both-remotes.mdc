@@ -1,0 +1,20 @@
+---
+description: Push every update to both Git remotes
+alwaysApply: true
+---
+
+# Push to both remotes
+
+Every `git push` goes to both remotes, in this order:
+
+1. `origin` — `construmaxuy/construmax-web`
+2. `personal` — `mdavoli97/construmax-web`
+
+Do not finish a push after only one remote succeeds. If the second push fails, say which remote is behind.
+
+```bash
+git push origin HEAD
+git push personal HEAD
+```
+
+Push the same branch and commit to each. Do not force-push either remote unless the user explicitly asks.
