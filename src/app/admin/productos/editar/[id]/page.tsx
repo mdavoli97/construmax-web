@@ -11,9 +11,10 @@ import ImageUpload from "@/components/admin/ImageUpload";
 import { useNotifications } from "@/components/admin/NotificationProvider";
 import {
   useExchangeRate,
-  formatUSD,
   formatUYU,
   convertUSDToUYU,
+  formatSourceAmount,
+  rateCurrencyOf,
 } from "@/lib/currency";
 import {
   Select,
@@ -44,6 +45,7 @@ export default function EditProductPage() {
       name: string;
       price_per_kg: number | null; // Legacy field
       currency: "USD" | "UYU" | null; // Legacy field
+      lock_to_uyu?: boolean;
       category: string;
       thickness?: boolean;
       size?: boolean;
@@ -549,8 +551,25 @@ export default function EditProductPage() {
     );
   }
 
+  const selectedRateGroup = priceGroups.find(
+    (group) => group.id === formData.price_group_id
+  );
+  const selectedRate = selectedRateGroup?.price_group_prices?.find(
+    (price) => price.id === selectedPriceId
+  );
+  const rateCurrency = rateCurrencyOf({
+    lockToUyu: selectedRateGroup?.lock_to_uyu,
+    groupCurrency: selectedRateGroup?.currency,
+    selectedCurrency: selectedRate?.currency,
+    priceCurrencies: selectedRateGroup?.price_group_prices?.map(
+      (price) => price.currency
+    ),
+  });
+  const formatRate = (amount: number) =>
+    formatSourceAmount(amount, rateCurrency);
+
   return (
-    <div className="bg-gray-50">
+    <div className="min-w-0 bg-gray-50">
       <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
         <div className="mb-8">
           <div className="flex items-center justify-between">
@@ -958,12 +977,12 @@ export default function EditProductPage() {
                         htmlFor="price_per_kg"
                         className="block text-sm font-medium text-gray-800 mb-2"
                       >
-                        Precio por Kg (USD) *
+                        Precio por Kg ({rateCurrency === "UYU" ? "$" : "USD"}) *
                       </label>
                       <div className="space-y-2">
                         <div className="relative">
                           <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-700 z-10">
-                            $
+                            {rateCurrency === "UYU" ? "$" : "US$"}
                           </span>
                           <Input
                             type="number"
@@ -974,11 +993,13 @@ export default function EditProductPage() {
                             disabled={saving || formData.price_group_id !== ""}
                             value={formData.price_per_kg}
                             onChange={handleInputChange}
-                            className="pl-8"
+                            className={rateCurrency === "UYU" ? "pl-8" : "pl-12"}
                             placeholder="0.00"
                           />
                         </div>
-                        {formData.price_per_kg && exchangeRate && (
+                        {rateCurrency === "USD" &&
+                          formData.price_per_kg &&
+                          exchangeRate && (
                           <div className="text-xs bg-gray-50 border border-gray-200 p-2 rounded">
                             <span className="text-gray-600">Equivalente: </span>
                             <span className="font-semibold text-gray-900">
@@ -1029,15 +1050,15 @@ export default function EditProductPage() {
                         Precio por unidad:
                       </span>
                       <span className="text-lg font-semibold text-blue-700">
-                        {formatUSD(parseFloat(formData.price) || 0)}
+                        {formatRate(parseFloat(formData.price) || 0)}
                       </span>
                     </div>
                     {formData.weight_per_unit && formData.price_per_kg && (
                       <p className="text-xs text-gray-600 mt-1">
                         {formData.weight_per_unit} kg ×{" "}
-                        {formatUSD(parseFloat(formData.price_per_kg))}/kg ={" "}
-                        {formatUSD(parseFloat(formData.price))}
-                        {exchangeRate && (
+                        {formatRate(parseFloat(formData.price_per_kg))}/kg ={" "}
+                        {formatRate(parseFloat(formData.price))}
+                        {rateCurrency === "USD" && exchangeRate && (
                           <span className="text-xs text-blue-600 block">
                             (Cotización: ${exchangeRate.usd_to_uyu.toFixed(2)}{" "}
                             UYU)
@@ -1175,12 +1196,12 @@ export default function EditProductPage() {
                         htmlFor="price_per_kg"
                         className="block text-sm font-medium text-gray-800 mb-2"
                       >
-                        Precio por Kg (USD) *
+                        Precio por Kg ({rateCurrency === "UYU" ? "$" : "USD"}) *
                       </label>
                       <div className="space-y-2">
                         <div className="relative">
                           <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-700 z-10">
-                            $
+                            {rateCurrency === "UYU" ? "$" : "US$"}
                           </span>
                           <Input
                             type="number"
@@ -1191,11 +1212,13 @@ export default function EditProductPage() {
                             disabled={saving || formData.price_group_id !== ""}
                             value={formData.price_per_kg}
                             onChange={handleInputChange}
-                            className="pl-8"
+                            className={rateCurrency === "UYU" ? "pl-8" : "pl-12"}
                             placeholder="0.00"
                           />
                         </div>
-                        {formData.price_per_kg && exchangeRate && (
+                        {rateCurrency === "USD" &&
+                          formData.price_per_kg &&
+                          exchangeRate && (
                           <div className="text-xs bg-gray-50 border border-gray-200 p-2 rounded">
                             <span className="text-gray-600">Equivalente: </span>
                             <span className="font-semibold text-gray-900">
@@ -1246,15 +1269,15 @@ export default function EditProductPage() {
                         Precio por metro:
                       </span>
                       <span className="text-lg font-semibold text-green-700">
-                        {formatUSD(parseFloat(formData.price) || 0)}
+                        {formatRate(parseFloat(formData.price) || 0)}
                       </span>
                     </div>
                     {formData.kg_per_meter && formData.price_per_kg && (
                       <p className="text-xs text-gray-600 mt-1">
                         {formData.kg_per_meter} kg/m ×{" "}
-                        {formatUSD(parseFloat(formData.price_per_kg))}/kg ={" "}
-                        {formatUSD(parseFloat(formData.price))}/m
-                        {exchangeRate && (
+                        {formatRate(parseFloat(formData.price_per_kg))}/kg ={" "}
+                        {formatRate(parseFloat(formData.price))}/m
+                        {rateCurrency === "USD" && exchangeRate && (
                           <span className="text-xs text-blue-600 block">
                             (Cotización: ${exchangeRate.usd_to_uyu.toFixed(2)}{" "}
                             UYU)

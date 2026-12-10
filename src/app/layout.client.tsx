@@ -30,10 +30,6 @@ export default function ClientLayout({
   return (
     <html lang="es" className="light">
       <head>
-        <meta
-          name="viewport"
-          content="width=device-width, initial-scale=1.0, user-scalable=yes"
-        />
         <meta name="format-detection" content="telephone=yes" />
         <meta name="theme-color" content="#ea580c" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -94,8 +90,8 @@ export default function ClientLayout({
         />
       </head>
       <body
-        className={`${inter.className} antialiased min-h-screen overflow-x-clip ${
-          isAdminRoute ? "" : "flex flex-col"
+        className={`${inter.className} antialiased min-h-screen ${
+          isAdminRoute ? "" : "flex flex-col overflow-x-clip"
         }`}
       >
         <ExchangeRateProvider>

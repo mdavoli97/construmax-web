@@ -922,7 +922,7 @@ export default function PreciosAdminPage() {
         )}
 
         {/* Lista de grupos de precios */}
-        <div className="bg-white rounded-lg shadow overflow-hidden">
+        <div className="bg-white rounded-lg shadow overflow-x-auto">
           <div className="px-4 sm:px-6 py-4 border-b border-gray-200">
             <h2 className="text-lg font-semibold text-gray-900">
               Grupos de Precios Actuales

@@ -340,9 +340,19 @@ export default function ImageUpload({
     if (!confirm("¿Estás seguro de eliminar esta imagen?")) return;
 
     try {
-      await adminFetch(`/api/products/${productId}/images?imageId=${imageId}`, {
-        method: "DELETE",
-      });
+      const response = await adminFetch(
+        `/api/products/${productId}/images?imageId=${encodeURIComponent(imageId)}`,
+        { method: "DELETE" }
+      );
+
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        error(
+          "Error al eliminar",
+          body?.error || "No se pudo eliminar la imagen"
+        );
+        return;
+      }
 
       const updatedImages = images.filter((img) => img.id !== imageId);
       onImagesChange(updatedImages);
@@ -413,7 +423,10 @@ export default function ImageUpload({
           />
           <button
             type="button"
-            onClick={handleAddUrl}
+            onClick={(event) => {
+              event.preventDefault();
+              handleAddUrl();
+            }}
             disabled={isAddingUrl || !manualUrl.trim()}
             className="px-4 py-2 bg-orange-600 text-white rounded-md hover:bg-orange-700 disabled:opacity-50 disabled:cursor-not-allowed"
           >
@@ -496,41 +509,10 @@ export default function ImageUpload({
                   </div>
                 )}
 
-                {/* Controles overlay */}
-                <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all duration-200 flex items-center justify-center opacity-0 group-hover:opacity-100">
-                  <div className="flex gap-2">
-                    {!image.is_primary && (
-                      <button
-                        onClick={() => handleSetPrimary(image.id)}
-                        className="p-2 bg-white rounded-full hover:bg-gray-100 transition-colors"
-                        title="Establecer como principal"
-                      >
-                        <StarIcon className="h-4 w-4 text-gray-600" />
-                      </button>
-                    )}
-                    <button
-                      onClick={() => {
-                        setEditingImage(image.id);
-                        setEditAltText(image.alt_text || "");
-                      }}
-                      className="p-2 bg-white rounded-full hover:bg-gray-100 transition-colors"
-                      title="Editar texto alternativo"
-                    >
-                      <PencilIcon className="h-4 w-4 text-gray-600" />
-                    </button>
-                    <button
-                      onClick={() => handleDeleteImage(image.id)}
-                      className="p-2 bg-white rounded-full hover:bg-red-100 transition-colors"
-                      title="Eliminar imagen"
-                    >
-                      <TrashIcon className="h-4 w-4 text-red-600" />
-                    </button>
-                  </div>
-                </div>
               </div>
 
               {/* Información */}
-              <div className="p-3">
+              <div className="p-3 space-y-2">
                 {editingImage === image.id ? (
                   <div className="space-y-2">
                     <input
@@ -542,12 +524,14 @@ export default function ImageUpload({
                     />
                     <div className="flex gap-1">
                       <button
+                        type="button"
                         onClick={() => handleEditAltText(image.id)}
                         className="text-xs bg-green-600 text-white px-2 py-1 rounded hover:bg-green-700"
                       >
                         Guardar
                       </button>
                       <button
+                        type="button"
                         onClick={() => {
                           setEditingImage(null);
                           setEditAltText("");
@@ -563,6 +547,45 @@ export default function ImageUpload({
                     {image.alt_text || "Sin descripción"}
                   </p>
                 )}
+                <div className="flex items-center justify-between gap-2">
+                  {image.is_primary ? (
+                    <span className="text-xs font-medium text-gray-500">
+                      Principal
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleSetPrimary(image.id)}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-gray-700 hover:text-gray-900"
+                    >
+                      <StarIcon className="h-3.5 w-3.5" />
+                      Principal
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingImage(image.id);
+                      setEditAltText(image.alt_text || "");
+                    }}
+                    className="inline-flex items-center text-gray-500 hover:text-gray-800"
+                    title="Editar texto alternativo"
+                  >
+                    <PencilIcon className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      handleDeleteImage(image.id);
+                    }}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-red-700 hover:text-red-800"
+                  >
+                    <TrashIcon className="h-3.5 w-3.5" />
+                    Eliminar
+                  </button>
+                </div>
               </div>
             </div>
           ))}

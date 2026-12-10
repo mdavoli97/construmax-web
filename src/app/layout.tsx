@@ -1,6 +1,12 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import ClientLayout from "./layout.client";
 import { getCachedSiteSettings } from "@/lib/public-cache";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  userScalable: true,
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.construmax.com.uy"),

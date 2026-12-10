@@ -331,7 +331,7 @@ export default function ProductsAdminPage() {
         {/* Vista de productos responsive */}
         <div className="bg-white rounded-lg shadow">
           {/* Vista de tabla para desktop */}
-          <div className="hidden lg:block overflow-hidden">
+          <div className="hidden lg:block overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
@@ -345,19 +345,19 @@ export default function ProductsAdminPage() {
                     Categoría
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Precio (USD)
+                    Precio
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Estado
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="sticky right-0 z-10 bg-gray-50 px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Acciones
                   </th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
                 {filteredProducts.map((product) => (
-                  <tr key={product.id} className="hover:bg-gray-50">
+                  <tr key={product.id} className="group hover:bg-gray-50">
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
                         <div className="flex-shrink-0 h-12 w-12">
@@ -375,8 +375,8 @@ export default function ProductsAdminPage() {
                             </div>
                           )}
                         </div>
-                        <div className="ml-4">
-                          <div className="text-sm font-medium text-gray-900">
+                        <div className="ml-4 max-w-xs">
+                          <div className="text-sm font-medium text-gray-900 truncate">
                             {product.name}
                           </div>
                           <div className="text-sm text-gray-500">
@@ -405,7 +405,7 @@ export default function ProductsAdminPage() {
                         {getStockStatus(product).label}
                       </span>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <td className="sticky right-0 z-10 bg-white px-6 py-4 whitespace-nowrap text-sm font-medium group-hover:bg-gray-50">
                       <div className="flex space-x-2">
                         <Link
                           href={`/admin/productos/editar/${product.id}`}

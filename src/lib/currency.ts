@@ -200,6 +200,46 @@ export function formatUSD(amount: number): string {
   return `US$ ${formatted}`;
 }
 
+export type SourceCurrency = "USD" | "UYU";
+
+/** Precio cargado, con decimales. En pesos no se convierte a dólares. */
+export function formatSourceAmount(
+  amount: number,
+  currency: SourceCurrency
+): string {
+  const value = Number.isFinite(amount) ? amount : 0;
+  if (currency === "USD") return formatUSD(value);
+  return new Intl.NumberFormat("es-UY", {
+    style: "currency",
+    currency: "UYU",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value);
+}
+
+/**
+ * Moneda del precio por kg en el admin.
+ * Un grupo fijo en pesos manda, igual que en la tienda.
+ */
+export function rateCurrencyOf(input: {
+  lockToUyu?: boolean | null;
+  groupCurrency?: string | null;
+  selectedCurrency?: string | null;
+  priceCurrencies?: Array<string | null | undefined>;
+}): SourceCurrency {
+  if (input.lockToUyu || input.groupCurrency === "UYU") return "UYU";
+  if (input.selectedCurrency === "UYU" || input.selectedCurrency === "USD") {
+    return input.selectedCurrency;
+  }
+  const currencies = (input.priceCurrencies ?? []).filter(
+    (currency): currency is string => Boolean(currency)
+  );
+  if (currencies.length > 0 && currencies.every((currency) => currency === "UYU")) {
+    return "UYU";
+  }
+  return "USD";
+}
+
 export type PriceSource = {
   lock_to_uyu?: boolean | null;
   price_group?: { currency?: string | null } | null;
