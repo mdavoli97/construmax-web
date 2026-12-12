@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { getCustomerUserFromRequest } from "@/lib/customer-auth";
+import { normalizeCustomerEmail } from "@/lib/customer-email";
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -14,7 +15,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "No autorizado" }, { status: 401 });
     }
 
-    const email = user.email.trim().toLowerCase();
+    const email = normalizeCustomerEmail(user.email);
 
     const query = supabaseAdmin
       .from("orders")
@@ -61,11 +62,15 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const formatted = (orders || []).map((order) => ({
-      ...order,
-      items: order.order_items || [],
-      order_items: undefined,
-    }));
+    const formatted = (orders || [])
+      .filter(
+        (order) => normalizeCustomerEmail(order.customer_email || "") === email
+      )
+      .map((order) => ({
+        ...order,
+        items: order.order_items || [],
+        order_items: undefined,
+      }));
 
     return NextResponse.json({ orders: formatted });
   } catch (error) {

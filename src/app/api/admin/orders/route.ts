@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { adminUnauthorized, requireAdmin } from "@/lib/admin-session";
 import { getSiteSettings, SALES_CLOSED_MESSAGE } from "@/lib/site-settings";
 import { sendOrderEvent } from "@/lib/order-emails";
+import { normalizeCustomerEmail } from "@/lib/customer-email";
 
 interface OrderItem {
   product_id: string;
@@ -64,13 +65,6 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const settings = await getSiteSettings();
-    if (!settings.salesOpen) {
-      return NextResponse.json(
-        { error: SALES_CLOSED_MESSAGE },
-        { status: 403 }
-      );
-    }
-
     const body = await request.json();
 
     const {
@@ -113,13 +107,27 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (payment_method === "cash" && delivery_method !== "pickup") {
+      return NextResponse.json(
+        { error: "El efectivo solo se puede pagar al retirar en el local" },
+        { status: 400 }
+      );
+    }
+
+    if (!settings.salesOpen) {
+      return NextResponse.json(
+        { error: SALES_CLOSED_MESSAGE },
+        { status: 403 }
+      );
+    }
+
     // El checkout solo puede dejar el pedido pendiente. Confirmarlo es del admin.
     const status = payment_method === "card" ? "pending_payment" : "pending";
 
     // Crear la orden
     const orderData: Record<string, unknown> = {
       customer_name,
-      customer_email,
+      customer_email: normalizeCustomerEmail(customer_email),
       customer_phone,
       document_type,
       document_number,

@@ -300,6 +300,15 @@ export default function CheckoutPage() {
       setShippingErrors(result.errors);
       return false;
     }
+    if (
+      selectedPaymentMethod === "cash" &&
+      shippingData.deliveryMethod !== "pickup"
+    ) {
+      setShippingErrors({
+        deliveryMethod: "Con efectivo solo se puede retirar en el local",
+      });
+      return false;
+    }
     setShippingErrors({});
     return true;
   };
@@ -324,7 +333,16 @@ export default function CheckoutPage() {
     }));
   };
 
+  const cashRequiresPickup = selectedPaymentMethod === "cash";
+
   const handleDeliveryMethodChange = (value: string) => {
+    if (cashRequiresPickup && value === "delivery") {
+      setShippingErrors((prev) => ({
+        ...prev,
+        deliveryMethod: "Con efectivo solo se puede retirar en el local",
+      }));
+      return;
+    }
     clearShippingError("deliveryMethod");
     clearShippingError("deliveryAddress");
     clearShippingError("contactPhone");
@@ -364,6 +382,13 @@ export default function CheckoutPage() {
   const handlePaymentMethodChange = (method: PaymentMethod) => {
     setPaymentError(null);
     setSelectedPaymentMethod(method);
+    if (method === "cash") {
+      clearShippingError("deliveryMethod");
+      setShippingData((prev) => ({
+        ...prev,
+        deliveryMethod: "pickup",
+      }));
+    }
   };
 
   const handleContinueToContactInfo = () => {
@@ -419,6 +444,17 @@ export default function CheckoutPage() {
 
     const shippingOk = runShippingValidation();
     if (!shippingOk) {
+      setCurrentStep(3);
+      return;
+    }
+
+    if (
+      selectedPaymentMethod === "cash" &&
+      shippingData.deliveryMethod !== "pickup"
+    ) {
+      setShippingErrors({
+        deliveryMethod: "Con efectivo solo se puede retirar en el local",
+      });
       setCurrentStep(3);
       return;
     }
@@ -829,7 +865,7 @@ export default function CheckoutPage() {
                       <div>
                         <h3 className="font-medium text-gray-900">Efectivo</h3>
                         <p className="text-sm text-gray-500">
-                          Se paga al retirar o al recibir el envío
+                          Solo se paga al retirar en el local
                         </p>
                       </div>
                     </div>
@@ -1177,6 +1213,12 @@ export default function CheckoutPage() {
                       Forma de retiro *
                     </label>
                     <div className="space-y-3">
+                      {cashRequiresPickup && (
+                        <p className="text-sm text-gray-600">
+                          Con efectivo el pedido se retira en el local. El envío
+                          a domicilio queda para transferencia o tarjeta.
+                        </p>
+                      )}
                       <div
                         className={`border-2 rounded-lg p-3 cursor-pointer transition-colors ${
                           shippingData.deliveryMethod === "pickup"
@@ -1208,18 +1250,22 @@ export default function CheckoutPage() {
                       </div>
 
                       <div
-                        className={`border-2 rounded-lg p-3 cursor-pointer transition-colors ${
-                          shippingData.deliveryMethod === "delivery"
-                            ? "border-orange-500 bg-orange-50"
-                            : "border-gray-200 hover:border-gray-300"
+                        className={`border-2 rounded-lg p-3 transition-colors ${
+                          cashRequiresPickup
+                            ? "border-gray-200 bg-gray-50 cursor-not-allowed opacity-70"
+                            : shippingData.deliveryMethod === "delivery"
+                              ? "border-orange-500 bg-orange-50 cursor-pointer"
+                              : "border-gray-200 hover:border-gray-300 cursor-pointer"
                         }`}
                         onClick={() => handleDeliveryMethodChange("delivery")}
+                        aria-disabled={cashRequiresPickup}
                       >
                         <div className="flex items-center">
                           <input
                             type="radio"
                             name="deliveryMethod"
                             value="delivery"
+                            disabled={cashRequiresPickup}
                             checked={shippingData.deliveryMethod === "delivery"}
                             onChange={() =>
                               handleDeliveryMethodChange("delivery")
@@ -1231,12 +1277,15 @@ export default function CheckoutPage() {
                               Envío a domicilio
                             </h3>
                             <p className="text-sm text-gray-500">
-                              Te enviamos el pedido a tu dirección
+                              {cashRequiresPickup
+                                ? "No disponible con pago en efectivo"
+                                : "Te enviamos el pedido a tu dirección"}
                             </p>
                           </div>
                         </div>
                       </div>
                     </div>
+                    <FieldError message={shippingErrors.deliveryMethod} />
                   </div>
 
                   {/* Dirección de entrega - Solo si es envío */}
@@ -1635,8 +1684,8 @@ export default function CheckoutPage() {
                     {selectedPaymentMethod === "cash" && (
                       <p>
                         El pedido queda pendiente. El efectivo se paga al
-                        retirar en el local o al recibir el envío. No se entrega
-                        la mercadería antes del cobro.
+                        retirar en el local. No se entrega la mercadería antes
+                        del cobro.
                       </p>
                     )}
                     {selectedPaymentMethod === "transfer" && (

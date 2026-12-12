@@ -53,7 +53,8 @@ export default function CuentaPedidosPage() {
       <section className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
         <h2 className="text-lg font-semibold text-gray-900 mb-1">Mis pedidos</h2>
         <p className="text-sm text-gray-600">
-          Historial de compras asociadas a tu email.
+          Historial de compras asociadas a tu email, incluidas las que hiciste
+          sin cuenta.
         </p>
       </section>
 
@@ -78,7 +79,8 @@ export default function CuentaPedidosPage() {
         <div className="bg-white rounded-xl border border-gray-100 p-8 text-center shadow-sm">
           <p className="text-gray-700 font-medium mb-1">No hay pedidos todavía</p>
           <p className="text-sm text-gray-500">
-            Cuando compres en ConstruMax, van a aparecer acá.
+            Cuando compres, con cuenta o sin ella, van a aparecer acá si usaste
+            este mail.
           </p>
         </div>
       )}

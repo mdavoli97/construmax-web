@@ -140,6 +140,20 @@ export async function signInCustomer(params: {
   };
 }
 
+export async function deleteCustomerAccount(
+  accessToken: string
+): Promise<{ error: string | null }> {
+  const response = await fetch("/api/cuenta", {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  const body = await response.json().catch(() => null);
+  if (!response.ok) {
+    return { error: body?.error || "No se pudo borrar la cuenta" };
+  }
+  return { error: null };
+}
+
 export async function signOutCustomer(): Promise<{ error: string | null }> {
   const { error } = await supabase.auth.signOut();
   return { error: error?.message ?? null };

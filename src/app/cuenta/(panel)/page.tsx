@@ -59,6 +59,8 @@ export default function CuentaHomePage() {
         </h2>
         <p className="text-sm text-gray-600">
           Desde acá podés ver tu historial de compras y actualizar tus datos.
+          Si antes compraste sin cuenta con este mismo mail, esos pedidos
+          también quedan en tu historial.
           {displayName ? ` Sesión de ${displayName}.` : ""}
         </p>
       </section>
