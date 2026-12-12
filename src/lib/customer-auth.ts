@@ -7,6 +7,7 @@ export type CustomerAuthResult = {
   user: User | null;
   session: Session | null;
   error: string | null;
+  needsVerification?: boolean;
 };
 
 export async function signUpCustomer(params: {
@@ -14,24 +15,99 @@ export async function signUpCustomer(params: {
   password: string;
   fullName: string;
 }): Promise<CustomerAuthResult> {
-  const { email, password, fullName } = params;
-
-  const { data, error } = await supabase.auth.signUp({
-    email: email.trim(),
-    password,
-    options: {
-      data: {
-        full_name: fullName.trim(),
-        name: fullName.trim(),
-      },
-    },
+  const response = await fetch("/api/cuenta/registro", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      email: params.email.trim(),
+      password: params.password,
+      fullName: params.fullName.trim(),
+    }),
   });
-
+  const body = await response.json().catch(() => null);
+  if (!response.ok) {
+    return {
+      user: null,
+      session: null,
+      error: body?.error || "No se pudo crear la cuenta",
+    };
+  }
   return {
-    user: data.user,
-    session: data.session,
-    error: error?.message ?? null,
+    user: null,
+    session: null,
+    error: null,
+    needsVerification: true,
   };
+}
+
+export async function verifyCustomerCode(params: {
+  email: string;
+  code: string;
+}): Promise<{ error: string | null }> {
+  const response = await fetch("/api/cuenta/verificar", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      email: params.email.trim(),
+      code: params.code.trim(),
+    }),
+  });
+  const body = await response.json().catch(() => null);
+  if (!response.ok) {
+    return { error: body?.error || "No se pudo verificar el código" };
+  }
+  return { error: null };
+}
+
+export async function resendCustomerCode(
+  email: string
+): Promise<{ error: string | null }> {
+  const response = await fetch("/api/cuenta/reenviar", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: email.trim() }),
+  });
+  const body = await response.json().catch(() => null);
+  if (!response.ok) {
+    return { error: body?.error || "No se pudo reenviar el código" };
+  }
+  return { error: null };
+}
+
+export async function requestPasswordReset(
+  email: string
+): Promise<{ error: string | null }> {
+  const response = await fetch("/api/cuenta/recuperar", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: email.trim() }),
+  });
+  const body = await response.json().catch(() => null);
+  if (!response.ok) {
+    return { error: body?.error || "No se pudo mandar el código" };
+  }
+  return { error: null };
+}
+
+export async function confirmPasswordReset(params: {
+  email: string;
+  code: string;
+  password: string;
+}): Promise<{ error: string | null }> {
+  const response = await fetch("/api/cuenta/recuperar/confirmar", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      email: params.email.trim(),
+      code: params.code.trim(),
+      password: params.password,
+    }),
+  });
+  const body = await response.json().catch(() => null);
+  if (!response.ok) {
+    return { error: body?.error || "No se pudo cambiar la contraseña" };
+  }
+  return { error: null };
 }
 
 export async function signInCustomer(params: {
@@ -42,6 +118,20 @@ export async function signInCustomer(params: {
     email: params.email.trim(),
     password: params.password,
   });
+
+  const unconfirmed =
+    error?.message?.toLowerCase().includes("email not confirmed") ||
+    data.user?.app_metadata?.needs_email_code === true;
+
+  if (unconfirmed) {
+    if (data.session) await supabase.auth.signOut();
+    return {
+      user: null,
+      session: null,
+      error: null,
+      needsVerification: true,
+    };
+  }
 
   return {
     user: data.user,

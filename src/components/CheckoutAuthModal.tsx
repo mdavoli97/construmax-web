@@ -51,6 +51,12 @@ export default function CheckoutAuthModal({
     setSubmitting(true);
     const result = await signIn({ email, password });
     setSubmitting(false);
+    if (result.needsVerification) {
+      setError(
+        "Tu cuenta todavía no está verificada. Entrá desde tu cuenta, poné el código del mail y volvé al checkout."
+      );
+      return;
+    }
     if (result.error) {
       setError(result.error);
       return;
@@ -164,12 +170,21 @@ export default function CheckoutAuthModal({
                 />
               </div>
               <div>
-                <label
-                  htmlFor="checkout-login-password"
-                  className="block text-xs font-medium text-gray-600 mb-1"
-                >
-                  Contraseña
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label
+                    htmlFor="checkout-login-password"
+                    className="block text-xs font-medium text-gray-600"
+                  >
+                    Contraseña
+                  </label>
+                  <Link
+                    href="/cuenta/recuperar?next=/checkout"
+                    className="text-xs font-medium text-orange-600 hover:underline"
+                    onClick={() => onOpenChange(false)}
+                  >
+                    Olvidé mi contraseña
+                  </Link>
+                </div>
                 <Input
                   id="checkout-login-password"
                   type="password"

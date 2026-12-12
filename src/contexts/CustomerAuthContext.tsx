@@ -10,9 +10,13 @@ import {
 import type { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import {
+  confirmPasswordReset,
+  requestPasswordReset,
+  resendCustomerCode,
   signInCustomer,
   signOutCustomer,
   signUpCustomer,
+  verifyCustomerCode,
 } from "@/lib/customer-auth";
 
 interface CustomerAuthContextValue {
@@ -23,9 +27,20 @@ interface CustomerAuthContextValue {
     email: string;
     password: string;
     fullName: string;
-  }) => Promise<{ error: string | null }>;
+  }) => Promise<{ error: string | null; needsVerification?: boolean }>;
   signIn: (params: {
     email: string;
+    password: string;
+  }) => Promise<{ error: string | null; needsVerification?: boolean }>;
+  verifyCode: (params: {
+    email: string;
+    code: string;
+  }) => Promise<{ error: string | null }>;
+  resendCode: (email: string) => Promise<{ error: string | null }>;
+  requestPasswordReset: (email: string) => Promise<{ error: string | null }>;
+  confirmPasswordReset: (params: {
+    email: string;
+    code: string;
     password: string;
   }) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
@@ -70,12 +85,38 @@ export function CustomerAuthProvider({ children }: { children: ReactNode }) {
     fullName: string;
   }) => {
     const result = await signUpCustomer(params);
-    return { error: result.error };
+    return {
+      error: result.error,
+      needsVerification: result.needsVerification,
+    };
   };
 
   const signIn = async (params: { email: string; password: string }) => {
     const result = await signInCustomer(params);
-    return { error: result.error };
+    return {
+      error: result.error,
+      needsVerification: result.needsVerification,
+    };
+  };
+
+  const verifyCode = async (params: { email: string; code: string }) => {
+    return verifyCustomerCode(params);
+  };
+
+  const resendCode = async (email: string) => {
+    return resendCustomerCode(email);
+  };
+
+  const requestReset = async (email: string) => {
+    return requestPasswordReset(email);
+  };
+
+  const confirmReset = async (params: {
+    email: string;
+    code: string;
+    password: string;
+  }) => {
+    return confirmPasswordReset(params);
   };
 
   const signOut = async () => {
@@ -84,7 +125,18 @@ export function CustomerAuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <CustomerAuthContext.Provider
-      value={{ user, session, loading, signUp, signIn, signOut }}
+      value={{
+        user,
+        session,
+        loading,
+        signUp,
+        signIn,
+        verifyCode,
+        resendCode,
+        requestPasswordReset: requestReset,
+        confirmPasswordReset: confirmReset,
+        signOut,
+      }}
     >
       {children}
     </CustomerAuthContext.Provider>

@@ -35,6 +35,12 @@ export default function UserAccountMenu({
     setSubmitting(true);
     const result = await signIn({ email, password });
     setSubmitting(false);
+    if (result.needsVerification) {
+      setError(
+        "Tu cuenta todavía no está verificada. Entrá desde tu cuenta y poné el código del mail."
+      );
+      return;
+    }
     if (result.error) {
       setError(result.error);
       return;
@@ -145,12 +151,20 @@ export default function UserAccountMenu({
                   />
                 </div>
                 <div>
-                  <label
-                    htmlFor="nav-login-password"
-                    className="block text-xs font-medium text-gray-600 mb-1"
-                  >
-                    Contraseña
-                  </label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label
+                      htmlFor="nav-login-password"
+                      className="block text-xs font-medium text-gray-600"
+                    >
+                      Contraseña
+                    </label>
+                    <Link
+                      href="/cuenta/recuperar"
+                      className="text-xs font-medium text-orange-600 hover:underline"
+                    >
+                      Olvidé mi contraseña
+                    </Link>
+                  </div>
                   <Input
                     id="nav-login-password"
                     type="password"
