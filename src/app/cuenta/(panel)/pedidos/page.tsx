@@ -101,7 +101,7 @@ export default function CuentaPedidosPage() {
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="font-semibold text-gray-900">
-                      Pedido #{order.id}
+                      Pedido {order.public_code || ""}
                     </span>
                     <span
                       className={cn(
@@ -186,7 +186,8 @@ export default function CuentaPedidosPage() {
                   </div>
 
                   <PaymentFollowUp
-                    orderId={order.id}
+                    orderRef={order.public_code || String(order.id)}
+                    orderCode={order.public_code || ""}
                     method={order.payment_method}
                     deliveryMethod={order.delivery_method}
                     status={order.status}

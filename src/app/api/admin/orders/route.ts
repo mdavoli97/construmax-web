@@ -4,6 +4,7 @@ import { adminUnauthorized, requireAdmin } from "@/lib/admin-session";
 import { getSiteSettings, SALES_CLOSED_MESSAGE } from "@/lib/site-settings";
 import { sendOrderEvent } from "@/lib/order-emails";
 import { normalizeCustomerEmail } from "@/lib/customer-email";
+import { codesForOrder, withOrderCodes } from "@/lib/order-codes";
 
 interface OrderItem {
   product_id: string;
@@ -46,11 +47,12 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Formatear las órdenes para incluir los items
-    const formattedOrders = orders.map((order) => ({
-      ...order,
-      items: order.order_items || [],
-    }));
+    const formattedOrders = await withOrderCodes(
+      orders.map((order) => ({
+        ...order,
+        items: order.order_items || [],
+      }))
+    );
 
     return NextResponse.json(formattedOrders);
   } catch (error) {
@@ -207,6 +209,16 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    let publicCode: string | null = null;
+    let adminNumber: number | null = null;
+    try {
+      const codes = await codesForOrder(order.id);
+      publicCode = codes?.publicCode || null;
+      adminNumber = codes?.adminNumber || null;
+    } catch (codeError) {
+      console.error("No se pudo asignar el código del pedido:", codeError);
+    }
+
     if (payment_method !== "card") {
       try {
         await sendOrderEvent(order.id, "received");
@@ -215,7 +227,17 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    return NextResponse.json({ success: true, order }, { status: 201 });
+    return NextResponse.json(
+      {
+        success: true,
+        order: {
+          ...order,
+          public_code: publicCode,
+          admin_number: adminNumber,
+        },
+      },
+      { status: 201 }
+    );
   } catch (error) {
     return NextResponse.json(
       { error: "Error interno del servidor" },

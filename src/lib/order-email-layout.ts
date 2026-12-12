@@ -15,6 +15,8 @@ export type OrderEmailItem = {
 export type OrderEmailView = {
   event: OrderEmailEvent;
   id: number;
+  code: string;
+  adminNumber: number;
   when: string;
   customerName: string;
   customerEmail: string;
@@ -39,6 +41,15 @@ export type OrderEmailView = {
   orderUrl: string;
   adminUrl: string;
 };
+
+function customerRef(view: OrderEmailView) {
+  return view.code || String(view.id);
+}
+
+function adminRef(view: OrderEmailView) {
+  const number = view.adminNumber ? `#${view.adminNumber}` : `#${view.id}`;
+  return view.code ? `${number} · ${view.code}` : number;
+}
 
 function esc(value: string) {
   return value
@@ -172,7 +183,7 @@ function customerCopy(view: OrderEmailView) {
       extra:
         note("#fffbeb", "#fde68a", "#92400e", [
           `Transferí el importe exacto de ${view.total} dentro de las 48 horas.`,
-          `Referencia: Pedido #${view.id}`,
+          `Referencia: Pedido ${customerRef(view)}`,
           ...bank,
         ]) + button(view.proofUrl, "Subir comprobante"),
     };
@@ -238,22 +249,22 @@ function customerCopy(view: OrderEmailView) {
 }
 
 function customerSubject(view: OrderEmailView) {
-  if (view.event === "received") return `Recibimos tu pedido #${view.id}`;
-  if (view.event === "confirmed") return `Confirmamos tu pedido #${view.id}`;
+  if (view.event === "received") return `Recibimos tu pedido ${customerRef(view)}`;
+  if (view.event === "confirmed") return `Confirmamos tu pedido ${customerRef(view)}`;
   if (view.event === "dispatched") {
     return view.deliveryMethod === "pickup"
-      ? `Tu pedido #${view.id} está listo para retirar`
-      : `Tu pedido #${view.id} está en camino`;
+      ? `Tu pedido ${customerRef(view)} está listo para retirar`
+      : `Tu pedido ${customerRef(view)} está en camino`;
   }
-  if (view.event === "delivered") return `Entregamos tu pedido #${view.id}`;
-  return `Cancelamos el pedido #${view.id}`;
+  if (view.event === "delivered") return `Entregamos tu pedido ${customerRef(view)}`;
+  return `Cancelamos el pedido ${customerRef(view)}`;
 }
 
 export function renderCustomerEmail(view: OrderEmailView) {
   const copy = customerCopy(view);
   const delivery = view.deliveryLines.map((line) => esc(line)).join("<br />");
   const html = shell(
-    `${copy.title}. Pedido #${view.id}.`,
+    `${copy.title}. Pedido ${customerRef(view)}.`,
     `<tr>
       <td style="background:#ea580c;padding:18px 28px;font-family:Arial,Helvetica,sans-serif;">
         <div style="color:#ffffff;font-size:18px;font-weight:700;letter-spacing:0.08em;">CONSTRUMAX</div>
@@ -264,7 +275,7 @@ export function renderCustomerEmail(view: OrderEmailView) {
       <td style="padding:32px 28px 8px;text-align:center;font-family:Arial,Helvetica,sans-serif;">
         ${badge(copy.symbol, copy.background, copy.color)}
         <div style="font-size:24px;line-height:30px;font-weight:700;color:#111827;">${esc(copy.title)}</div>
-        <div style="margin-top:8px;font-size:18px;font-weight:700;color:#111827;">Pedido #${view.id}</div>
+        <div style="margin-top:8px;font-size:18px;font-weight:700;color:#111827;">Pedido ${esc(customerRef(view))}</div>
         <div style="margin-top:8px;font-size:14px;line-height:22px;color:#4b5563;">${esc(copy.lead)}</div>
       </td>
     </tr>
@@ -292,7 +303,7 @@ export function renderCustomerEmail(view: OrderEmailView) {
   );
   const text = [
     `ConstruMax — ${copy.title}`,
-    `Pedido #${view.id}`,
+    `Pedido ${customerRef(view)}`,
     copy.lead,
     `Fecha: ${view.when}`,
     `Pago: ${view.paymentLabel}`,
@@ -315,7 +326,7 @@ function adminCopy(view: OrderEmailView) {
   const pickup = view.deliveryMethod === "pickup";
   if (view.event === "proof") {
     return {
-      subject: `Comprobante subido · pedido #${view.id} · revisar la cuenta`,
+      subject: `Comprobante subido · pedido ${adminRef(view)} · revisar la cuenta`,
       title: "Comprobante para revisar",
       lines: [
         "El cliente subió un comprobante.",
@@ -329,7 +340,7 @@ function adminCopy(view: OrderEmailView) {
   }
   if (view.event === "received" && view.paymentMethod === "card") {
     return {
-      subject: `Nuevo pedido #${view.id} · Mercado Pago aprobado · ${view.total}`,
+      subject: `Nuevo pedido ${adminRef(view)} · Mercado Pago aprobado · ${view.total}`,
       title: "Pago aprobado, se puede preparar",
       lines: [
         "Mercado Pago aprobó el pago.",
@@ -342,7 +353,7 @@ function adminCopy(view: OrderEmailView) {
   }
   if (view.event === "received" && view.paymentMethod === "transfer") {
     return {
-      subject: `Nuevo pedido #${view.id} · falta la transferencia · ${view.total}`,
+      subject: `Nuevo pedido ${adminRef(view)} · falta la transferencia · ${view.total}`,
       title: "Esperar el dinero en la cuenta",
       lines: [
         `El cliente tiene que transferir ${view.total} dentro de las 48 horas.`,
@@ -356,7 +367,7 @@ function adminCopy(view: OrderEmailView) {
   }
   if (view.event === "received") {
     return {
-      subject: `Nuevo pedido #${view.id} · efectivo pendiente · ${view.total}`,
+      subject: `Nuevo pedido ${adminRef(view)} · efectivo pendiente · ${view.total}`,
       title: "Cobro en efectivo pendiente",
       lines: [
         "Confirmá la disponibilidad antes de preparar.",
@@ -371,7 +382,7 @@ function adminCopy(view: OrderEmailView) {
   }
   if (view.event === "confirmed") {
     return {
-      subject: `Pago registrado · pedido #${view.id} · ${view.total}`,
+      subject: `Pago registrado · pedido ${adminRef(view)} · ${view.total}`,
       title: "Pago registrado",
       lines: [`Importe registrado: ${view.total}.`, "Saldo pendiente: $ 0.", "Se puede preparar."],
       background: "#f0fdf4",
@@ -382,8 +393,8 @@ function adminCopy(view: OrderEmailView) {
   if (view.event === "dispatched") {
     return {
       subject: pickup
-        ? `Listo para retirar · pedido #${view.id}`
-        : `En camino · pedido #${view.id}`,
+        ? `Listo para retirar · pedido ${adminRef(view)}`
+        : `En camino · pedido ${adminRef(view)}`,
       title: pickup ? "Marcado listo para retirar" : "Marcado en camino",
       lines: pickup
         ? ["El cliente ya puede pasar a buscarlo.", view.storeAddress]
@@ -395,7 +406,7 @@ function adminCopy(view: OrderEmailView) {
   }
   if (view.event === "delivered") {
     return {
-      subject: `Entregado · pedido #${view.id}`,
+      subject: `Entregado · pedido ${adminRef(view)}`,
       title: "Entrega registrada",
       lines: ["El pedido quedó marcado como entregado."],
       background: "#f0fdf4",
@@ -404,7 +415,7 @@ function adminCopy(view: OrderEmailView) {
     };
   }
   return {
-    subject: `Cancelado · pedido #${view.id}`,
+    subject: `Cancelado · pedido ${adminRef(view)}`,
     title: "Pedido cancelado",
     lines: ["El pedido quedó cancelado. No se prepara ni se cobra."],
     background: "#fef2f2",
@@ -436,7 +447,7 @@ export function renderAdminEmail(view: OrderEmailView) {
     </tr>
     <tr>
       <td style="padding:28px 28px 8px;font-family:Arial,Helvetica,sans-serif;">
-        <div style="font-size:13px;letter-spacing:0.06em;text-transform:uppercase;color:#6b7280;">Pedido #${view.id} · ${esc(view.statusLabel)}</div>
+        <div style="font-size:13px;letter-spacing:0.06em;text-transform:uppercase;color:#6b7280;">Pedido ${esc(adminRef(view))} · ${esc(view.statusLabel)}</div>
         <div style="margin-top:6px;font-size:22px;line-height:28px;font-weight:700;color:#111827;">${esc(copy.title)}</div>
         ${note(copy.background, copy.border, copy.color, copy.lines)}
       </td>
@@ -460,7 +471,7 @@ export function renderAdminEmail(view: OrderEmailView) {
     </tr>`
   );
   const text = [
-    `Aviso interno · Pedido #${view.id}`,
+    `Aviso interno · Pedido ${adminRef(view)}`,
     copy.title,
     ...copy.lines,
     "",

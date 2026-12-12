@@ -86,7 +86,7 @@ export default function CuentaHomePage() {
           ) : latest ? (
             <>
               <p className="text-lg font-semibold text-gray-900">
-                #{latest.id} ·{" "}
+                {latest.public_code || "Pedido"} ·{" "}
                 {formatOrderStatus(
                   latest.status,
                   latest.delivery_method || "delivery"
@@ -147,7 +147,7 @@ export default function CuentaHomePage() {
             </Link>
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-700">
-            <span className="font-medium">#{latest.id}</span>
+            <span className="font-medium">{latest.public_code || "Pedido"}</span>
             <span>{formatUyDate(latest.created_at)}</span>
             <span>
               {formatOrderStatus(

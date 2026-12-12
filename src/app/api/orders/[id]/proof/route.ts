@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { savePaymentProof } from "@/lib/payment-proof";
+import { resolveOrderId } from "@/lib/order-codes";
 
 export async function POST(
   request: NextRequest,
@@ -7,8 +8,8 @@ export async function POST(
 ) {
   try {
     const { id } = await params;
-    const orderId = Number(id);
-    if (!Number.isInteger(orderId) || orderId <= 0) {
+    const orderId = await resolveOrderId(decodeURIComponent(id));
+    if (!orderId) {
       return NextResponse.json({ error: "Pedido inválido" }, { status: 400 });
     }
 

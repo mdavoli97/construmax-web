@@ -21,6 +21,8 @@ interface OrderItem {
 
 interface Order {
   id: number;
+  public_code?: string | null;
+  admin_number?: number | null;
   customer_name: string;
   customer_email: string;
   customer_phone: string;
@@ -169,7 +171,7 @@ export default function OrdersPage() {
   };
 
   const filteredOrders = orders.filter((order) => {
-    const haystack = `${order.id} ${order.customer_name} ${order.customer_email} ${order.customer_phone}`.toLowerCase();
+    const haystack = `${order.id} ${order.admin_number || ""} ${order.public_code || ""} ${order.customer_name} ${order.customer_email} ${order.customer_phone}`.toLowerCase();
     const matchesQuery = !query || haystack.includes(query.trim().toLowerCase());
     const normalized = normalizeStatus(order.status);
     const matchesStatus =
@@ -261,8 +263,11 @@ export default function OrdersPage() {
                 <tr key={order.id} className="hover:bg-gray-50">
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="text-sm font-medium text-gray-900">
-                      #{order.id.toString().padStart(8, "0")}
+                      {order.admin_number ? `#${order.admin_number}` : `#${order.id}`}
                     </div>
+                    {order.public_code ? (
+                      <div className="text-xs text-gray-500">{order.public_code}</div>
+                    ) : null}
                     <div className="text-sm text-gray-500">
                       {formatOrderWhen(order.created_at)}
                     </div>
@@ -402,7 +407,8 @@ export default function OrdersPage() {
         <div className="bg-white shadow-sm rounded-lg p-6 space-y-4">
           <div className="flex justify-between gap-4">
             <h2 className="text-lg font-semibold text-gray-900">
-              Pedido #{selected.id.toString().padStart(8, "0")}
+              Pedido {selected.admin_number ? `#${selected.admin_number}` : `#${selected.id}`}
+              {selected.public_code ? ` · ${selected.public_code}` : ""}
             </h2>
             <span className="text-sm text-gray-500">
               {formatOrderWhen(selected.created_at)}

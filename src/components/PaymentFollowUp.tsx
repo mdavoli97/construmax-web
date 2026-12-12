@@ -5,14 +5,16 @@ import { useSiteSettings } from "@/lib/use-site-settings";
 import { formatUyMoney } from "@/lib/customer-orders";
 
 export function PaymentFollowUp({
-  orderId,
+  orderRef,
+  orderCode,
   method,
   deliveryMethod,
   status,
   total,
   presetEmail = "",
 }: {
-  orderId: number;
+  orderRef: string;
+  orderCode: string;
   method: string | null;
   deliveryMethod: string | null;
   status: string;
@@ -47,7 +49,7 @@ export function PaymentFollowUp({
       const body = new FormData();
       body.set("email", email.trim());
       body.set("file", file);
-      const response = await fetch(`/api/orders/${orderId}/proof`, {
+      const response = await fetch(`/api/orders/${encodeURIComponent(orderRef)}/proof`, {
         method: "POST",
         body,
       });
@@ -72,7 +74,7 @@ export function PaymentFollowUp({
         {method === "transfer" ? "Pago por transferencia" : "Pago en efectivo"}
       </h2>
       <p>
-        Pedido #{orderId}. Importe exacto:{" "}
+        Pedido {orderCode}. Importe exacto:{" "}
         <strong>{formatUyMoney(total)}</strong>. El pedido queda pendiente
         hasta que registremos el cobro.
       </p>
@@ -90,7 +92,7 @@ export function PaymentFollowUp({
       ) : (
         <>
           <p>
-            Transferí ese importe y poné <strong>Pedido #{orderId}</strong> como
+            Transferí ese importe y poné <strong>Pedido {orderCode}</strong> como
             referencia.
           </p>
           {hasBank ? (
@@ -103,7 +105,7 @@ export function PaymentFollowUp({
           ) : (
             <p>
               Los datos de la cuenta te los pasamos por WhatsApp. Mencioná el
-              pedido #{orderId}.
+              pedido {orderCode}.
             </p>
           )}
           <label className="block">

@@ -1,6 +1,7 @@
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { mapPaymentStatus } from "@/lib/mercadopago";
 import { sendOrderEvent } from "@/lib/order-emails";
+import { codesForOrder } from "@/lib/order-codes";
 import {
   isFulfillmentStatus,
   normalizeStatus,
@@ -42,6 +43,7 @@ export async function syncOrderFromMercadoPagoPayment(
   updated: boolean;
   skipped: boolean;
   orderId?: number | null;
+  publicCode?: string | null;
   orderStatus?: string;
   externalReference?: string | null;
   error?: string;
@@ -55,6 +57,7 @@ export async function syncOrderFromMercadoPagoPayment(
       updated: false,
       skipped: true,
       orderId: null,
+      publicCode: null,
       externalReference,
       error: "Falta external_reference o payment id",
     };
@@ -73,6 +76,7 @@ export async function syncOrderFromMercadoPagoPayment(
       updated: false,
       skipped: false,
       orderId: null,
+      publicCode: null,
       orderStatus,
       externalReference,
       error: fetchError.message,
@@ -84,10 +88,18 @@ export async function syncOrderFromMercadoPagoPayment(
       updated: false,
       skipped: true,
       orderId: null,
+      publicCode: null,
       orderStatus,
       externalReference,
       error: "Orden no encontrada",
     };
+  }
+
+  let publicCode: string | null = null;
+  try {
+    publicCode = (await codesForOrder(existing.id))?.publicCode || null;
+  } catch (codeError) {
+    console.error("No se pudo leer el código del pedido:", codeError);
   }
 
   const currentNormalized = normalizeStatus(existing.status);
@@ -109,6 +121,7 @@ export async function syncOrderFromMercadoPagoPayment(
       updated: false,
       skipped: true,
       orderId: existing.id,
+      publicCode,
       orderStatus: nextStatus,
       externalReference,
     };
@@ -131,6 +144,7 @@ export async function syncOrderFromMercadoPagoPayment(
       updated: false,
       skipped: false,
       orderId: existing.id,
+      publicCode,
       orderStatus,
       externalReference,
       error: updateError.message,
@@ -152,6 +166,7 @@ export async function syncOrderFromMercadoPagoPayment(
     updated: true,
     skipped: false,
     orderId: existing.id,
+    publicCode,
     orderStatus: nextStatus,
     externalReference,
   };

@@ -6,6 +6,7 @@ interface OrderItem {
 
 interface OrderData {
   id: number;
+  public_code?: string;
   customer_name?: string;
   customer_phone?: string;
   customer_email?: string;
@@ -25,9 +26,10 @@ export const whatsappService = {
   generateCustomerMessage: (orderData: OrderData) => {
     try {
       const items = orderData.items || [];
+      const pedido = orderData.public_code || String(orderData.id);
       const message = `¡Hola! 👋
     
-Confirmé mi pedido #${orderData.id}:
+Confirmé mi pedido ${pedido}:
 📦 ${items
         .map((item: OrderItem) => `${item.quantity}x ${item.product_name}`)
         .join(", ")}
@@ -41,7 +43,7 @@ Confirmé mi pedido #${orderData.id}:
     } catch (error) {
       console.error("Error generating customer message:", error);
       return encodeURIComponent(
-        `¡Hola! Confirmé mi pedido #${orderData.id}. ¡Gracias!`
+        `¡Hola! Confirmé mi pedido ${orderData.public_code || orderData.id}. ¡Gracias!`
       );
     }
   },
@@ -50,7 +52,8 @@ Confirmé mi pedido #${orderData.id}:
   generateAdminMessage: (orderData: OrderData) => {
     try {
       const items = orderData.items || [];
-      const message = `🚨 NUEVA ORDEN #${orderData.id}
+      const pedido = orderData.public_code || String(orderData.id);
+      const message = `🚨 NUEVA ORDEN ${pedido}
     
 👤 Cliente: ${orderData.customer_name}
 📞 Teléfono: ${orderData.customer_phone}
@@ -67,7 +70,7 @@ Confirmé mi pedido #${orderData.id}:
     } catch (error) {
       console.error("Error generating admin message:", error);
       return encodeURIComponent(
-        `🚨 NUEVA ORDEN #${orderData.id} - Cliente: ${orderData.customer_name}`
+        `🚨 NUEVA ORDEN ${orderData.public_code || orderData.id} - Cliente: ${orderData.customer_name}`
       );
     }
   },

@@ -8,6 +8,7 @@ import {
 import { adminUnauthorized, requireAdmin } from "@/lib/admin-session";
 import { notifyOrderStatusChange } from "@/lib/order-notify";
 import { eventForStatus, sendOrderEvent } from "@/lib/order-emails";
+import { codesForOrder } from "@/lib/order-codes";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -89,9 +90,17 @@ export async function PATCH(
       }
     }
 
+    let publicCode: string | null = null;
+    try {
+      publicCode = (await codesForOrder(Number(existing.id)))?.publicCode || null;
+    } catch (codeError) {
+      console.error("No se pudo leer el código del pedido:", codeError);
+    }
+
     const notification = await notifyOrderStatusChange(
       {
         id: existing.id,
+        public_code: publicCode,
         customer_name: existing.customer_name,
         customer_email: existing.customer_email,
         customer_phone: existing.customer_phone,

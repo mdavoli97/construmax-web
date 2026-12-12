@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { codesForOrder, resolveOrderId } from "@/lib/order-codes";
 
 export type OrderReceiptItem = {
   product_name: string;
@@ -9,6 +10,7 @@ export type OrderReceiptItem = {
 
 export type OrderReceipt = {
   id: number;
+  publicCode: string;
   created_at: string;
   customer_name: string;
   delivery_method: string;
@@ -41,6 +43,7 @@ function mapOrder(order: Record<string, unknown>): OrderReceipt {
   const rawItems = Array.isArray(order.order_items) ? order.order_items : [];
   return {
     id: asNumber(order.id),
+    publicCode: "",
     created_at: String(order.created_at || ""),
     customer_name: String(order.customer_name || ""),
     delivery_method: String(order.delivery_method || ""),
@@ -99,7 +102,14 @@ async function lookup(column: "id" | "payment_id" | "external_reference", value:
     .maybeSingle();
 
   if (error || !data) return null;
-  return mapOrder(data as Record<string, unknown>);
+  const receipt = mapOrder(data as Record<string, unknown>);
+  try {
+    const codes = await codesForOrder(receipt.id);
+    receipt.publicCode = codes?.publicCode || "";
+  } catch (codeError) {
+    console.error("No se pudo leer el código del pedido:", codeError);
+  }
+  return receipt;
 }
 
 export async function findOrderReceipt(input: {
@@ -120,8 +130,9 @@ export async function findOrderReceipt(input: {
   }
 
   const orderId = input.orderId?.trim();
-  if (orderId && /^\d+$/.test(orderId)) {
-    return lookup("id", Number(orderId));
+  if (orderId) {
+    const resolved = await resolveOrderId(orderId);
+    if (resolved) return lookup("id", resolved);
   }
 
   return null;

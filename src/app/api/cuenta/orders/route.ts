@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { getCustomerUserFromRequest } from "@/lib/customer-auth";
 import { normalizeCustomerEmail } from "@/lib/customer-email";
+import { withOrderCodes } from "@/lib/order-codes";
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -62,17 +63,24 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const formatted = (orders || [])
-      .filter(
-        (order) => normalizeCustomerEmail(order.customer_email || "") === email
-      )
-      .map((order) => ({
-        ...order,
-        items: order.order_items || [],
-        order_items: undefined,
-      }));
+    const formatted = await withOrderCodes(
+      (orders || [])
+        .filter(
+          (order) => normalizeCustomerEmail(order.customer_email || "") === email
+        )
+        .map((order) => ({
+          ...order,
+          items: order.order_items || [],
+          order_items: undefined,
+        }))
+    );
 
-    return NextResponse.json({ orders: formatted });
+    return NextResponse.json({
+      orders: formatted.map((order) => ({
+        ...order,
+        admin_number: undefined,
+      })),
+    });
   } catch (error) {
     console.error("Error /api/cuenta/orders:", error);
     return NextResponse.json(

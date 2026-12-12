@@ -71,9 +71,9 @@ export default async function SuccessPage({
     getSiteSettings(),
   ]);
 
-  const orderNumber = order?.id ?? (params.pedido ? Number(params.pedido) : null);
-  const whatsappText = orderNumber
-    ? `Hola, tengo una consulta sobre el pedido #${orderNumber}.`
+  const orderCode = order?.publicCode || "";
+  const whatsappText = orderCode
+    ? `Hola, tengo una consulta sobre el pedido ${orderCode}.`
     : "Hola, tengo una consulta sobre una compra que acabo de realizar.";
   const whatsappUrl = `https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(whatsappText)}`;
 
@@ -88,9 +88,9 @@ export default async function SuccessPage({
             <h1 className="text-2xl font-bold text-gray-900">
               {isOffline ? "Pedido registrado" : "Compra confirmada"}
             </h1>
-            {orderNumber ? (
+            {orderCode ? (
               <p className="mt-2 text-lg font-semibold text-gray-900">
-                Pedido #{orderNumber}
+                Pedido {orderCode}
               </p>
             ) : null}
             <p className="mt-2 text-gray-600">
@@ -190,7 +190,8 @@ export default async function SuccessPage({
                 </div>
               </dl>
               <PaymentFollowUp
-                orderId={order.id}
+                orderRef={order.publicCode || String(order.id)}
+                orderCode={order.publicCode}
                 method={order.payment_method}
                 deliveryMethod={order.delivery_method}
                 status={order.status || "pending"}

@@ -5,6 +5,7 @@ import { whatsappService } from "@/lib/whatsapp";
 export default function TestWhatsApp() {
   const testOrder = {
     id: 123,
+    public_code: "CM-8F291",
     customer_name: "Juan Pérez",
     customer_phone: "099123456",
     customer_email: "juan@email.com",

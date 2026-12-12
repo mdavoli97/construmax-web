@@ -25,7 +25,8 @@ function CheckoutReturnContent() {
       mapped: "approved" | "pending" | "rejected",
       redirectPaymentId?: string | null,
       orderId?: number | string | null,
-      reference?: string | null
+      reference?: string | null,
+      publicCode?: string | null
     ) => {
       sessionStorage.removeItem("mercadopago_preference_id");
       sessionStorage.removeItem("mercadopago_external_reference");
@@ -34,8 +35,9 @@ function CheckoutReturnContent() {
         setStatus("approved");
         clearCart();
         const params = new URLSearchParams();
-        if (orderId != null && String(orderId)) {
-          params.set("pedido", String(orderId));
+        const pedido = publicCode || (orderId != null ? String(orderId) : "");
+        if (pedido) {
+          params.set("pedido", pedido);
         }
         const payment = redirectPaymentId || paymentId;
         if (payment && payment !== "null") params.set("payment", String(payment));
@@ -76,7 +78,8 @@ function CheckoutReturnContent() {
               mapped,
               String(data.payment?.id || paymentId),
               data.sync?.orderId,
-              data.payment?.external_reference
+              data.payment?.external_reference,
+              data.sync?.publicCode
             );
             return;
           }

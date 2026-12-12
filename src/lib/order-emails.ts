@@ -8,6 +8,7 @@ import {
   renderCustomerEmail,
   type OrderEmailView,
 } from "@/lib/order-email-layout";
+import { codesForOrder } from "@/lib/order-codes";
 
 export type OrderEmailEvent =
   | "received"
@@ -163,10 +164,15 @@ async function viewFor(order: OrderRow, event: OrderEmailEvent): Promise<OrderEm
     .map((part) => part?.trim())
     .filter(Boolean)
     .join(" ");
+  const codes = await codesForOrder(order.id);
+  const code = codes?.publicCode || "";
+  const pedido = code || String(order.id);
 
   return {
     event,
     id: order.id,
+    code,
+    adminNumber: codes?.adminNumber || 0,
     when: formatWhen(order.created_at),
     customerName: order.customer_name || "Cliente",
     customerEmail: order.customer_email?.trim() || "",
@@ -194,8 +200,8 @@ async function viewFor(order: OrderRow, event: OrderEmailEvent): Promise<OrderEm
     storeAddress: settings.address,
     storeHours: [settings.hoursWeekday, settings.hoursSaturday].filter(Boolean),
     bankLines,
-    proofUrl: `${base}/success?pedido=${order.id}&metodo=transfer`,
-    orderUrl: `${base}/success?pedido=${order.id}&metodo=${method || "cash"}`,
+    proofUrl: `${base}/success?pedido=${encodeURIComponent(pedido)}&metodo=transfer`,
+    orderUrl: `${base}/success?pedido=${encodeURIComponent(pedido)}&metodo=${method || "cash"}`,
     adminUrl: `${base}/admin/ordenes`,
   };
 }

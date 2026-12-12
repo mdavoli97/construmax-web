@@ -687,7 +687,7 @@ export default function CheckoutPage() {
 
       clearCart();
       router.push(
-        `/success?pedido=${order.id}&metodo=${selectedPaymentMethod}`
+        `/success?pedido=${encodeURIComponent(order.public_code || order.id)}&metodo=${selectedPaymentMethod}`
       );
     } catch (error) {
       console.error("Error al procesar el pedido:", error);

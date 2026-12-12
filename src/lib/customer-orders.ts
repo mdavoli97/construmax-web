@@ -12,6 +12,7 @@ export type CustomerOrderItem = {
 
 export type CustomerOrder = {
   id: number;
+  public_code: string | null;
   customer_name: string;
   customer_email: string;
   customer_phone: string | null;
